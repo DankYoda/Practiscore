@@ -55,6 +55,24 @@ export class AuthService {
     );
   }
 
+  /** Marks the email verified using the one-time token from a verification email. */
+  verifyEmail(userId: string, token: string): Observable<void> {
+    return this.http.put<void>(
+      `${this.base}/user/${encodeURIComponent(userId)}/email/verify`,
+      null,
+      { headers: jsonLdHeaders.set('Authorization', `Bearer ${token}`) },
+    );
+  }
+
+  /** Emails a fresh verification link. 204 on success, 429 if asked too often. */
+  resendVerificationEmail(userId: string): Observable<void> {
+    return this.http.post<void>(
+      `${this.base}/user/${encodeURIComponent(userId)}/email/verify/send`,
+      null,
+      { headers: jsonLdHeaders },
+    );
+  }
+
   logout(): Observable<void> {
     return this.http
       .post<void>(`${this.base}/logout`, {})
