@@ -12,4 +12,14 @@ export const AUTH_ROUTES: Routes = [
     canActivate: [guestGuard],
     loadComponent: () => import('./register/register').then((m) => m.Register),
   },
+  {
+    path: 'forgot-password',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./forgot-password/forgot-password').then((m) => m.ForgotPassword),
+  },
+  {
+    // Opened from the emailed link, so it must also work for someone who is signed in.
+    path: 'reset-password',
+    loadComponent: () => import('./reset-password/reset-password').then((m) => m.ResetPassword),
+  },
 ];

@@ -34,6 +34,27 @@ export class AuthService {
     return this.http.post<User>(`${this.base}/user/register`, payload, { headers: jsonLdWriteHeaders });
   }
 
+  /**
+   * Emails a password-reset link. The API answers 204 whether or not the address has an
+   * account (so it can't be used to discover accounts), and 429 if asked too often.
+   */
+  requestPasswordReset(email: string): Observable<void> {
+    return this.http.post<void>(
+      `${this.base}/user/${encodeURIComponent(email.trim())}/password/reset/send`,
+      null,
+      { headers: jsonLdHeaders },
+    );
+  }
+
+  /** Sets a new password using the one-time token from a reset email. */
+  resetPassword(userId: string, token: string, newPassword: string): Observable<void> {
+    return this.http.put<void>(
+      `${this.base}/user/${encodeURIComponent(userId)}/password/reset`,
+      { newPassword },
+      { headers: jsonLdWriteHeaders.set('Authorization', `Bearer ${token}`) },
+    );
+  }
+
   logout(): Observable<void> {
     return this.http
       .post<void>(`${this.base}/logout`, {})
