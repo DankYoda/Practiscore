@@ -2,35 +2,60 @@
   <app-error-message [error]="error()!"></app-error-message>
 }
 
-<form [formGroup]="form" (ngSubmit)="add()" class="my-videos__form">
-  <mat-form-field appearance="outline">
-    <mat-label>Video URL</mat-label>
-    <input matInput formControlName="url" />
-  </mat-form-field>
-  <mat-form-field appearance="outline" class="my-videos__description">
-    <mat-label>Description</mat-label>
-    <input matInput formControlName="description" />
-  </mat-form-field>
-  <button mat-flat-button type="submit" [disabled]="form.invalid || saving()">Add video</button>
-</form>
+<section class="mac-form-card my-videos__composer">
+  <h2 class="mac-form-section-title">Add Match Video</h2>
+  <p class="mac-form-section-desc">Save links to stage runs or highlight reels on your profile.</p>
+
+  <form [formGroup]="form" (ngSubmit)="add()" class="my-videos__form">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="my-videos__url">
+      <mat-label>Video URL</mat-label>
+      <input matInput formControlName="url" placeholder="https://..." />
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="my-videos__description">
+      <mat-label>Description</mat-label>
+      <input matInput formControlName="description" placeholder="Stage 4 classifier run" />
+    </mat-form-field>
+    <button mat-flat-button type="submit" [disabled]="form.invalid || saving()">
+      <mat-icon>add</mat-icon>
+      Add video
+    </button>
+  </form>
+</section>
 
 @if (loading()) {
   <app-loading-spinner></app-loading-spinner>
 } @else if (videos().length === 0) {
-  <p>No videos yet.</p>
+  <div class="mac-empty-state">
+    <div class="mac-empty-state__icon">
+      <mat-icon>videocam</mat-icon>
+    </div>
+    <p class="mac-empty-state__title">No videos yet</p>
+    <p class="mac-empty-state__body">Add a video URL above to build your match reel library.</p>
+  </div>
 } @else {
   <div class="my-videos__grid">
     @for (video of videos(); track video.id) {
-      <mat-card appearance="outlined">
-        <mat-card-content>
-          <a [href]="video.url" target="_blank" rel="noopener">{{ video.url }}</a>
-          <p>{{ video.description }}</p>
-        </mat-card-content>
-        <mat-card-actions>
-          <button mat-icon-button (click)="remove(video)" aria-label="Delete video">
-            <mat-icon>delete</mat-icon>
+      <mat-card appearance="outlined" class="my-videos__card">
+        <div class="my-videos__card-top">
+          <div class="my-videos__icon">
+            <mat-icon>play_circle</mat-icon>
+          </div>
+          <button
+            mat-icon-button
+            class="my-videos__delete"
+            (click)="remove(video)"
+            aria-label="Delete video"
+          >
+            <mat-icon>delete_outline</mat-icon>
           </button>
-        </mat-card-actions>
+        </div>
+
+        <p class="my-videos__desc">{{ video.description }}</p>
+
+        <a [href]="video.url" target="_blank" rel="noopener" class="my-videos__link">
+          <span>{{ video.url }}</span>
+          <mat-icon>open_in_new</mat-icon>
+        </a>
       </mat-card>
     }
   </div>

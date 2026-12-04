@@ -1,12 +1,31 @@
+.my-registrations {
+  max-width: 720px;
+}
+
+.my-registrations__pills {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+  align-items: center;
+}
+
 .my-registrations__form {
   display: grid;
-  grid-template-columns: repeat(2, minmax(140px, 1fr));
-  gap: 4px 16px;
-  padding-top: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 14px;
+  padding-top: 10px;
 }
 
 .my-registrations__actions {
   grid-column: 1 / -1;
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+}
+
+@media (max-width: 560px) {
+  .my-registrations__form {
+    grid-template-columns: 1fr;
+  }
 }

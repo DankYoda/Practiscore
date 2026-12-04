@@ -1,18 +1,85 @@
+.my-videos__composer {
+  margin-bottom: 20px;
+}
+
 .my-videos__form {
   display: flex;
   gap: 12px;
-  align-items: flex-start;
+  align-items: center;
   flex-wrap: wrap;
-  margin-bottom: 16px;
+}
+
+.my-videos__url {
+  flex: 1 1 220px;
 }
 
 .my-videos__description {
-  flex: 1;
-  min-width: 220px;
+  flex: 1.4 1 240px;
 }
 
 .my-videos__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 16px;
+}
+
+.my-videos__card {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.my-videos__card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.my-videos__icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--mac-accent-soft);
+  color: var(--mac-accent);
+}
+
+.my-videos__delete {
+  color: var(--mac-text-tertiary) !important;
+}
+
+.my-videos__delete:hover {
+  color: var(--mac-red) !important;
+}
+
+.my-videos__desc {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--mac-text-primary);
+}
+
+.my-videos__link {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  min-width: 0;
+}
+
+.my-videos__link span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.my-videos__link mat-icon {
+  font-size: 14px;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
 }

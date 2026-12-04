@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { forkJoin, map, of, switchMap } from 'rxjs';
 import { MatTableModule } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ApiError, toApiError } from '../../../core/api/http-error';
 import { ErrorMessage } from '../../../core/ui/error-message/error-message';
@@ -19,7 +20,7 @@ interface MyScoreRow {
 
 @Component({
   selector: 'app-my-scores',
-  imports: [RouterLink, MatTableModule, MatButtonModule, ErrorMessage, LoadingSpinner],
+  imports: [RouterLink, MatTableModule, MatButtonModule, MatIconModule, ErrorMessage, LoadingSpinner],
   templateUrl: './my-scores.html',
   styleUrl: './my-scores.css',
 })

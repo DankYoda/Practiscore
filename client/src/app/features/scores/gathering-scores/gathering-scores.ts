@@ -2,6 +2,8 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { MatTableModule } from '@angular/material/table';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { ApiError, toApiError } from '../../../core/api/http-error';
 import { ErrorMessage } from '../../../core/ui/error-message/error-message';
 import { LoadingSpinner } from '../../../core/ui/loading-spinner/loading-spinner';
@@ -13,7 +15,7 @@ import { ScoreService } from '../score.service';
 
 @Component({
   selector: 'app-gathering-scores',
-  imports: [RouterLink, MatTableModule, ErrorMessage, LoadingSpinner],
+  imports: [RouterLink, MatTableModule, MatButtonModule, MatIconModule, ErrorMessage, LoadingSpinner],
   templateUrl: './gathering-scores.html',
   styleUrl: './gathering-scores.css',
 })

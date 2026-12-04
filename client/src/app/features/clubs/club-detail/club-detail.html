@@ -1,35 +1,73 @@
+<a routerLink="/clubs" class="mac-back-link">
+  <mat-icon>chevron_left</mat-icon>
+  Clubs
+</a>
+
 @if (loading()) {
   <app-loading-spinner></app-loading-spinner>
 } @else if (error()) {
   <app-error-message [error]="error()!"></app-error-message>
 } @else if (club(); as c) {
-  <div class="club-detail__header">
-    <div>
-      <h1>{{ c.name }}</h1>
-      <p>{{ c.address }}</p>
-      @if (c.website) {
-        <p><a [href]="c.website" target="_blank" rel="noopener">{{ c.website }}</a></p>
-      }
-    </div>
-    @if (auth.managesClub(c.id)) {
-      <a mat-stroked-button [routerLink]="['/clubs', c.id, 'edit']">
-        <mat-icon>edit</mat-icon>
-        Edit club
-      </a>
-    }
-  </div>
+  <div class="mac-surface mac-surface--padded club-detail__hero">
+    <div class="club-detail__header">
+      <div class="club-detail__identity">
+        <span class="mac-avatar mac-avatar--lg mac-avatar--squircle" aria-hidden="true">
+          {{ c.name.slice(0, 2).toUpperCase() }}
+        </span>
+        <div class="club-detail__meta">
+          <h1>{{ c.name }}</h1>
+          <p class="club-detail__row">
+            <mat-icon>location_on</mat-icon>
+            <span>{{ c.address }}</span>
+          </p>
+          @if (c.website) {
+            <a [href]="c.website" target="_blank" rel="noopener" class="club-detail__website">
+              <mat-icon>language</mat-icon>
+              <span>{{ c.website }}</span>
+              <mat-icon class="club-detail__external">open_in_new</mat-icon>
+            </a>
+          }
+        </div>
+      </div>
 
-  <h2>Upcoming matches</h2>
-  @if (gatherings().length === 0) {
-    <p>No matches scheduled at this club yet.</p>
-  } @else {
-    <mat-card appearance="outlined">
-      @for (g of gatherings(); track g.id) {
-        <a class="club-detail__gathering" [routerLink]="['/matches', g.id]">
-          <span>{{ g.description }}</span>
-          <span class="club-detail__gathering-date">{{ g.startDate | date: 'mediumDate' }}</span>
+      @if (auth.managesClub(c.id)) {
+        <a mat-stroked-button [routerLink]="['/clubs', c.id, 'edit']">
+          <mat-icon>edit</mat-icon>
+          Edit club
         </a>
       }
-    </mat-card>
+    </div>
+  </div>
+
+  <div class="mac-section-header">
+    <div class="mac-section-title">
+      <h2>Upcoming matches</h2>
+      <span class="mac-pill mac-tabular">{{ gatherings().length }}</span>
+    </div>
+  </div>
+
+  @if (gatherings().length === 0) {
+    <div class="mac-empty-state">
+      <div class="mac-empty-state__icon">
+        <mat-icon>event_note</mat-icon>
+      </div>
+      <p class="mac-empty-state__title">No matches scheduled</p>
+      <p class="mac-empty-state__body">This club hasn't posted any upcoming matches yet.</p>
+    </div>
+  } @else {
+    <div class="mac-surface club-detail__list">
+      @for (g of gatherings(); track g.id) {
+        <a class="club-detail__gathering" [routerLink]="['/matches', g.id]">
+          <div class="club-detail__gathering-info">
+            <span class="club-detail__gathering-title">{{ g.description }}</span>
+            <span class="club-detail__gathering-sub">{{ g.eventType }} &middot; {{ g.matchType }}</span>
+          </div>
+          <div class="club-detail__gathering-right">
+            <span class="mac-pill mac-tabular">{{ g.startDate | date: 'mediumDate' }}</span>
+            <mat-icon>chevron_right</mat-icon>
+          </div>
+        </a>
+      }
+    </div>
   }
 }

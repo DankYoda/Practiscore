@@ -1,33 +1,114 @@
-.gathering-list__header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
+.gathering-list__search {
+  flex: 1 1 260px;
+  max-width: 380px;
 }
 
-.gathering-list__filters {
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
+.gathering-list__type {
+  width: 200px;
+}
+
+.gathering-list__prefix-icon {
+  color: var(--mac-text-tertiary);
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  margin-right: 4px;
 }
 
 .gathering-list__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
   gap: 16px;
 }
 
 .gathering-card-link {
   color: inherit;
   text-decoration: none;
+  display: block;
 }
 
 .gathering-card {
   height: 100%;
+  padding: 18px 20px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.gathering-card__type {
-  opacity: 0.7;
-  text-transform: capitalize;
+.gathering-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--mac-shadow-md) !important;
+  border-color: var(--mac-border-strong) !important;
+}
+
+.gathering-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gathering-card__badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.gathering-card__price {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--mac-text-primary);
+}
+
+.gathering-card__title {
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--mac-text-primary);
+}
+
+.gathering-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gathering-card__row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.84rem;
+  color: var(--mac-text-secondary);
+}
+
+.gathering-card__row mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  color: var(--mac-text-tertiary);
+  flex-shrink: 0;
+}
+
+.gathering-card__footer {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--mac-divider);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--mac-accent);
+}
+
+.gathering-card__footer mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  transition: transform 0.15s ease;
+}
+
+.gathering-card:hover .gathering-card__footer mat-icon {
+  transform: translateX(3px);
 }

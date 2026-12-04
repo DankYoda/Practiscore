@@ -6,9 +6,11 @@ import { ApiError } from '../../api/http-error';
   selector: 'app-error-message',
   imports: [MatIconModule],
   template: `
-    <div class="error-message">
-      <mat-icon>error_outline</mat-icon>
-      <div>
+    <div class="error-message" role="alert">
+      <div class="error-message__icon">
+        <mat-icon>error_outline</mat-icon>
+      </div>
+      <div class="error-message__body">
         <p class="error-message__title">{{ error().title }}</p>
         @if (error().detail) {
           <p class="error-message__detail">{{ error().detail }}</p>
@@ -21,20 +23,43 @@ import { ApiError } from '../../api/http-error';
       display: flex;
       gap: 12px;
       align-items: flex-start;
-      padding: 16px;
-      border-radius: 8px;
-      background: var(--mat-sys-error-container, #fce8e6);
-      color: var(--mat-sys-on-error-container, #601410);
+      padding: 14px 16px;
+      border-radius: var(--mac-radius-md, 12px);
+      background: var(--mac-red-soft, rgba(255, 59, 48, 0.12));
+      border: 1px solid rgba(255, 59, 48, 0.24);
+      color: var(--mac-red, #d70015);
+      margin-bottom: 16px;
+    }
+
+    .error-message__icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .error-message__icon mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
+
+    .error-message__body {
+      min-width: 0;
     }
 
     .error-message__title {
-      font-weight: 500;
+      font-weight: 600;
+      font-size: 0.88rem;
       margin: 0;
     }
 
     .error-message__detail {
-      margin: 4px 0 0;
-      opacity: 0.85;
+      margin: 3px 0 0;
+      font-size: 0.82rem;
+      color: var(--mac-text-primary);
+      opacity: 0.82;
     }
   `,
 })

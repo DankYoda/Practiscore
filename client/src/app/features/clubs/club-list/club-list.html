@@ -1,20 +1,44 @@
-<h1>Clubs</h1>
+<div class="mac-page-header">
+  <div class="mac-page-title-group">
+    <h1>Clubs</h1>
+    @if (!loading() && !error()) {
+      <p class="mac-page-subtitle mac-tabular">
+        {{ clubs().length }} {{ clubs().length === 1 ? 'registered club' : 'registered clubs' }}
+      </p>
+    }
+  </div>
+</div>
 
 @if (loading()) {
   <app-loading-spinner></app-loading-spinner>
 } @else if (error()) {
   <app-error-message [error]="error()!"></app-error-message>
 } @else if (clubs().length === 0) {
-  <p>No clubs yet.</p>
+  <div class="mac-empty-state">
+    <div class="mac-empty-state__icon">
+      <mat-icon>groups</mat-icon>
+    </div>
+    <p class="mac-empty-state__title">No clubs yet</p>
+    <p class="mac-empty-state__body">Shooting clubs hosting matches will appear here.</p>
+  </div>
 } @else {
   <div class="club-grid">
     @for (club of clubs(); track club.id) {
       <a [routerLink]="[club.id]" class="club-card-link">
         <mat-card class="club-card" appearance="outlined">
-          <mat-card-header>
-            <mat-card-title>{{ club.name }}</mat-card-title>
-            <mat-card-subtitle>{{ club.address }}</mat-card-subtitle>
-          </mat-card-header>
+          <div class="club-card__body">
+            <span class="mac-avatar mac-avatar--md mac-avatar--squircle" aria-hidden="true">
+              {{ club.name.slice(0, 2).toUpperCase() }}
+            </span>
+            <div class="club-card__info">
+              <h2 class="club-card__name">{{ club.name }}</h2>
+              <p class="club-card__address">
+                <mat-icon>location_on</mat-icon>
+                <span>{{ club.address }}</span>
+              </p>
+            </div>
+            <mat-icon class="club-card__chevron">chevron_right</mat-icon>
+          </div>
         </mat-card>
       </a>
     }

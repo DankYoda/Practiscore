@@ -1,110 +1,190 @@
+<a routerLink="/matches" class="mac-back-link">
+  <mat-icon>chevron_left</mat-icon>
+  Matches
+</a>
+
 @if (loading()) {
   <app-loading-spinner></app-loading-spinner>
 } @else if (error()) {
   <app-error-message [error]="error()!"></app-error-message>
 } @else if (gathering(); as g) {
-  <div class="gathering-detail__header">
-    <div>
-      <h1>{{ g.description }}</h1>
-      <p>{{ g.address }}, {{ g.city }}, {{ g.state }} {{ g.country }}</p>
-      <p>
-        {{ g.startDate | date: 'medium' }} &ndash; {{ g.endDate | date: 'medium' }}
-      </p>
-      <p class="gathering-detail__meta">
-        {{ g.eventType }} &middot; {{ g.matchType }} &middot; {{ g.price | currency }}
-      </p>
-      @if (clubId()) {
-        <a [routerLink]="['/clubs', clubId()]">View hosting club</a>
-      }
-    </div>
+  <div class="mac-surface mac-surface--padded gathering-detail__hero">
+    <div class="gathering-detail__header">
+      <div class="gathering-detail__intro">
+        <div class="gathering-detail__badges">
+          <span class="mac-pill mac-pill--accent mac-pill--capitalize">{{ g.eventType }}</span>
+          <span class="mac-pill">{{ g.matchType }}</span>
+          <span class="mac-pill mac-pill--green mac-tabular">{{ g.price | currency }}</span>
+        </div>
 
-    <div class="gathering-detail__actions">
-      @if (auth.managesClub(clubId())) {
-        <a mat-stroked-button [routerLink]="['/matches', g.id, 'edit']">
-          <mat-icon>edit</mat-icon>
-          Edit match
-        </a>
-      }
-      @if (auth.isAuthenticated() && !isAlreadyRegistered()) {
-        <a mat-flat-button [routerLink]="['/matches', g.id, 'register']">Register</a>
-      }
-      @if (isAlreadyRegistered()) {
-        <span class="gathering-detail__registered">
-          <mat-icon>check_circle</mat-icon>
-          You're registered
-        </span>
-        <a mat-stroked-button [routerLink]="['/matches', g.id, 'score']">Manage my score</a>
-      }
+        <h1>{{ g.description }}</h1>
+
+        <div class="gathering-detail__info">
+          <div class="gathering-detail__info-row">
+            <mat-icon>location_on</mat-icon>
+            <span>{{ g.address }}, {{ g.city }}, {{ g.state }} {{ g.country }}</span>
+          </div>
+          <div class="gathering-detail__info-row mac-tabular">
+            <mat-icon>calendar_today</mat-icon>
+            <span>{{ g.startDate | date: 'medium' }} &ndash; {{ g.endDate | date: 'medium' }}</span>
+          </div>
+          @if (clubId()) {
+            <div class="gathering-detail__info-row">
+              <mat-icon>groups</mat-icon>
+              <a [routerLink]="['/clubs', clubId()]">View hosting club</a>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="gathering-detail__actions">
+        @if (auth.managesClub(clubId())) {
+          <a mat-stroked-button [routerLink]="['/matches', g.id, 'edit']">
+            <mat-icon>edit</mat-icon>
+            Edit match
+          </a>
+        }
+        @if (auth.isAuthenticated() && !isAlreadyRegistered()) {
+          <a mat-flat-button [routerLink]="['/matches', g.id, 'register']">
+            <mat-icon>how_to_reg</mat-icon>
+            Register
+          </a>
+        }
+        @if (isAlreadyRegistered()) {
+          <span class="mac-pill mac-pill--green gathering-detail__registered">
+            <mat-icon>check_circle</mat-icon>
+            Registered
+          </span>
+          <a mat-stroked-button [routerLink]="['/matches', g.id, 'score']">
+            <mat-icon>scoreboard</mat-icon>
+            Manage my score
+          </a>
+        }
+      </div>
     </div>
   </div>
 
   @if (g.waiver) {
-    <mat-card appearance="outlined" class="gathering-detail__section">
-      <mat-card-content>{{ g.waiver }}</mat-card-content>
-    </mat-card>
+    <div class="mac-surface mac-surface--padded gathering-detail__waiver">
+      <div class="gathering-detail__waiver-header">
+        <mat-icon>description</mat-icon>
+        <h3>Match Waiver &amp; Notes</h3>
+      </div>
+      <p class="gathering-detail__waiver-text">{{ g.waiver }}</p>
+    </div>
   }
 
-  <h2>Roster ({{ registrations().length }})</h2>
+  <div class="mac-section-header">
+    <div class="mac-section-title">
+      <h2>Roster</h2>
+      <span class="mac-pill mac-tabular">{{ registrations().length }}</span>
+    </div>
+  </div>
+
   @if (registrations().length === 0) {
-    <p>No one has registered yet.</p>
+    <div class="mac-empty-state">
+      <div class="mac-empty-state__icon">
+        <mat-icon>group_add</mat-icon>
+      </div>
+      <p class="mac-empty-state__title">No registrations yet</p>
+      <p class="mac-empty-state__body">Shooters who sign up for this match will appear here.</p>
+    </div>
   } @else {
-    <table mat-table [dataSource]="registrations()" class="mat-elevation-z1">
-      <ng-container matColumnDef="shooter">
-        <th mat-header-cell *matHeaderCellDef>Shooter</th>
-        <td mat-cell *matCellDef="let r">
-          <a [routerLink]="['/shooters', relationId(r.user)]">{{ relationId(r.user) }}</a>
-        </td>
-      </ng-container>
-      <ng-container matColumnDef="division">
-        <th mat-header-cell *matHeaderCellDef>Division</th>
-        <td mat-cell *matCellDef="let r">{{ r.division }}</td>
-      </ng-container>
-      <ng-container matColumnDef="classification">
-        <th mat-header-cell *matHeaderCellDef>Class</th>
-        <td mat-cell *matCellDef="let r">{{ r.classification }}</td>
-      </ng-container>
-      <ng-container matColumnDef="memberNumber">
-        <th mat-header-cell *matHeaderCellDef>Member #</th>
-        <td mat-cell *matCellDef="let r">{{ r.memberNumber }}</td>
-      </ng-container>
-      <tr mat-header-row *matHeaderRowDef="registrationColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: registrationColumns"></tr>
-    </table>
+    <div class="mac-table-card">
+      <table mat-table [dataSource]="registrations()">
+        <ng-container matColumnDef="shooter">
+          <th mat-header-cell *matHeaderCellDef>Shooter</th>
+          <td mat-cell *matCellDef="let r">
+            <a class="gathering-detail__link" [routerLink]="['/shooters', relationId(r.user)]">
+              {{ relationId(r.user) }}
+            </a>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="division">
+          <th mat-header-cell *matHeaderCellDef>Division</th>
+          <td mat-cell *matCellDef="let r">
+            <span class="mac-pill">{{ r.division }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="classification">
+          <th mat-header-cell *matHeaderCellDef>Class</th>
+          <td mat-cell *matCellDef="let r">
+            <span class="mac-pill mac-pill--accent">{{ r.classification }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="memberNumber">
+          <th mat-header-cell *matHeaderCellDef>Member #</th>
+          <td mat-cell *matCellDef="let r" class="mac-tabular">{{ r.memberNumber }}</td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="registrationColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: registrationColumns"></tr>
+      </table>
+    </div>
   }
 
-  <h2>Results ({{ scores().length }})</h2>
+  <div class="mac-section-header">
+    <div class="mac-section-title">
+      <h2>Results</h2>
+      <span class="mac-pill mac-tabular">{{ scores().length }}</span>
+    </div>
+  </div>
+
   @if (scores().length === 0) {
-    <p>No scores posted yet.</p>
+    <div class="mac-empty-state">
+      <div class="mac-empty-state__icon">
+        <mat-icon>leaderboard</mat-icon>
+      </div>
+      <p class="mac-empty-state__title">No scores posted yet</p>
+      <p class="mac-empty-state__body">Match results will be displayed here once scores are entered.</p>
+    </div>
   } @else {
-    <table mat-table [dataSource]="scores()" class="mat-elevation-z1">
-      <ng-container matColumnDef="shooter">
-        <th mat-header-cell *matHeaderCellDef>Shooter</th>
-        <td mat-cell *matCellDef="let s">
-          <a [routerLink]="['/shooters', relationId(s.user)]">{{ relationId(s.user) }}</a>
-        </td>
-      </ng-container>
-      <ng-container matColumnDef="alpha">
-        <th mat-header-cell *matHeaderCellDef>A</th>
-        <td mat-cell *matCellDef="let s">{{ s.alpha }}</td>
-      </ng-container>
-      <ng-container matColumnDef="charlie">
-        <th mat-header-cell *matHeaderCellDef>C</th>
-        <td mat-cell *matCellDef="let s">{{ s.charlie }}</td>
-      </ng-container>
-      <ng-container matColumnDef="delta">
-        <th mat-header-cell *matHeaderCellDef>D</th>
-        <td mat-cell *matCellDef="let s">{{ s.delta }}</td>
-      </ng-container>
-      <ng-container matColumnDef="mike">
-        <th mat-header-cell *matHeaderCellDef>M</th>
-        <td mat-cell *matCellDef="let s">{{ s.mike }}</td>
-      </ng-container>
-      <ng-container matColumnDef="noShoot">
-        <th mat-header-cell *matHeaderCellDef>NS</th>
-        <td mat-cell *matCellDef="let s">{{ s.noShoot }}</td>
-      </ng-container>
-      <tr mat-header-row *matHeaderRowDef="scoreColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: scoreColumns"></tr>
-    </table>
+    <div class="mac-table-card">
+      <table mat-table [dataSource]="scores()">
+        <ng-container matColumnDef="shooter">
+          <th mat-header-cell *matHeaderCellDef>Shooter</th>
+          <td mat-cell *matCellDef="let s">
+            <a class="gathering-detail__link" [routerLink]="['/shooters', relationId(s.user)]">
+              {{ relationId(s.user) }}
+            </a>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="alpha">
+          <th mat-header-cell *matHeaderCellDef>A</th>
+          <td mat-cell *matCellDef="let s">
+            <span class="mac-score-badge mac-score-badge--alpha">{{ s.alpha }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="charlie">
+          <th mat-header-cell *matHeaderCellDef>C</th>
+          <td mat-cell *matCellDef="let s">
+            <span class="mac-score-badge mac-score-badge--charlie">{{ s.charlie }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="delta">
+          <th mat-header-cell *matHeaderCellDef>D</th>
+          <td mat-cell *matCellDef="let s">
+            <span class="mac-score-badge mac-score-badge--delta">{{ s.delta }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="mike">
+          <th mat-header-cell *matHeaderCellDef>M</th>
+          <td mat-cell *matCellDef="let s">
+            <span class="mac-score-badge" [class.mac-score-badge--penalty]="s.mike > 0">
+              {{ s.mike }}
+            </span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="noShoot">
+          <th mat-header-cell *matHeaderCellDef>NS</th>
+          <td mat-cell *matCellDef="let s">
+            <span class="mac-score-badge" [class.mac-score-badge--penalty]="s.noShoot > 0">
+              {{ s.noShoot }}
+            </span>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="scoreColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: scoreColumns"></tr>
+      </table>
+    </div>
   }
 }

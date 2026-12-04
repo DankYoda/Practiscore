@@ -1,6 +1,13 @@
 .club-edit-form {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  max-width: 480px;
+  gap: 6px;
+  max-width: 540px;
+}
+
+.club-edit-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
 }

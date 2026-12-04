@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
 import { ApiError, toApiError } from '../../../core/api/http-error';
 import { ErrorMessage } from '../../../core/ui/error-message/error-message';
 import { LoadingSpinner } from '../../../core/ui/loading-spinner/loading-spinner';
@@ -10,7 +11,7 @@ import { ShooterService } from '../shooter.service';
 
 @Component({
   selector: 'app-shooter-profile',
-  imports: [RouterLink, MatCardModule, ErrorMessage, LoadingSpinner],
+  imports: [RouterLink, MatCardModule, MatIconModule, ErrorMessage, LoadingSpinner],
   templateUrl: './shooter-profile.html',
   styleUrl: './shooter-profile.css',
 })

@@ -5,6 +5,7 @@ import { forkJoin } from 'rxjs';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ApiError, toApiError } from '../../../core/api/http-error';
 import { ErrorMessage } from '../../../core/ui/error-message/error-message';
@@ -21,6 +22,7 @@ import { ScoreService } from '../score.service';
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
+    MatIconModule,
     ErrorMessage,
     LoadingSpinner,
   ],

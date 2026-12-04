@@ -5,6 +5,8 @@ import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatListModule } from '@angular/material/list';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
 import { ApiError, toApiError } from '../../../core/api/http-error';
 import { ErrorMessage } from '../../../core/ui/error-message/error-message';
 import { LoadingSpinner } from '../../../core/ui/loading-spinner/loading-spinner';
@@ -20,6 +22,8 @@ import { GatheringService } from '../../gatherings/gathering.service';
     MatFormFieldModule,
     MatInputModule,
     MatListModule,
+    MatIconModule,
+    MatButtonModule,
     ErrorMessage,
     LoadingSpinner,
   ],

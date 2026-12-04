@@ -1,18 +1,46 @@
-<div class="gathering-list__header">
-  <h1>Matches &amp; Events</h1>
+<div class="mac-page-header">
+  <div class="mac-page-title-group">
+    <h1>Matches &amp; Events</h1>
+    @if (!loading() && !error()) {
+      <p class="mac-page-subtitle mac-tabular">
+        {{ filtered().length }} {{ filtered().length === 1 ? 'event' : 'events' }} available
+      </p>
+    }
+  </div>
+
   @if (auth.managedClubId()) {
-    <a mat-flat-button routerLink="new">New match</a>
+    <a mat-flat-button routerLink="new">
+      <mat-icon>add</mat-icon>
+      New match
+    </a>
   }
 </div>
 
-<div class="gathering-list__filters">
-  <mat-form-field appearance="outline">
-    <mat-label>Search</mat-label>
-    <input matInput [ngModel]="search()" (ngModelChange)="search.set($event)" placeholder="City or description" />
+<div class="mac-filter-bar gathering-list__filters">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="gathering-list__search">
+    <mat-icon matPrefix class="gathering-list__prefix-icon">search</mat-icon>
+    <mat-label>Search matches</mat-label>
+    <input
+      matInput
+      [ngModel]="search()"
+      (ngModelChange)="search.set($event)"
+      placeholder="City or description"
+    />
+    @if (search()) {
+      <button
+        mat-icon-button
+        matSuffix
+        type="button"
+        aria-label="Clear search"
+        (click)="search.set('')"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    }
   </mat-form-field>
 
-  <mat-form-field appearance="outline">
-    <mat-label>Type</mat-label>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="gathering-list__type">
+    <mat-label>Event type</mat-label>
     <mat-select [ngModel]="eventTypeFilter()" (ngModelChange)="eventTypeFilter.set($event)">
       <mat-option [value]="null">All types</mat-option>
       @for (type of eventTypes(); track type) {
@@ -27,20 +55,56 @@
 } @else if (error()) {
   <app-error-message [error]="error()!"></app-error-message>
 } @else if (filtered().length === 0) {
-  <p>No matches found.</p>
+  <div class="mac-empty-state">
+    <div class="mac-empty-state__icon">
+      <mat-icon>event_busy</mat-icon>
+    </div>
+    <p class="mac-empty-state__title">No matches found</p>
+    <p class="mac-empty-state__body">
+      Try adjusting your search or filter criteria to see more upcoming events.
+    </p>
+    @if (search() || eventTypeFilter()) {
+      <button
+        mat-stroked-button
+        type="button"
+        (click)="search.set(''); eventTypeFilter.set(null)"
+      >
+        Clear filters
+      </button>
+    }
+  </div>
 } @else {
   <div class="gathering-list__grid">
     @for (g of filtered(); track g.id) {
       <a [routerLink]="[g.id]" class="gathering-card-link">
         <mat-card appearance="outlined" class="gathering-card">
-          <mat-card-header>
-            <mat-card-title>{{ g.description }}</mat-card-title>
-            <mat-card-subtitle>{{ g.city }}, {{ g.state }}</mat-card-subtitle>
-          </mat-card-header>
-          <mat-card-content>
-            <p>{{ g.startDate | date: 'mediumDate' }} &ndash; {{ g.endDate | date: 'mediumDate' }}</p>
-            <p class="gathering-card__type">{{ g.eventType }} &middot; {{ g.matchType }}</p>
-          </mat-card-content>
+          <div class="gathering-card__top">
+            <div class="gathering-card__badges">
+              <span class="mac-pill mac-pill--accent mac-pill--capitalize">{{ g.eventType }}</span>
+              <span class="mac-pill">{{ g.matchType }}</span>
+            </div>
+            @if (g.price > 0) {
+              <span class="gathering-card__price mac-tabular">{{ g.price | currency }}</span>
+            }
+          </div>
+
+          <h2 class="gathering-card__title">{{ g.description }}</h2>
+
+          <div class="gathering-card__meta">
+            <div class="gathering-card__row">
+              <mat-icon>location_on</mat-icon>
+              <span>{{ g.city }}, {{ g.state }}</span>
+            </div>
+            <div class="gathering-card__row mac-tabular">
+              <mat-icon>calendar_today</mat-icon>
+              <span>{{ g.startDate | date: 'mediumDate' }} &ndash; {{ g.endDate | date: 'mediumDate' }}</span>
+            </div>
+          </div>
+
+          <div class="gathering-card__footer">
+            <span>View details</span>
+            <mat-icon>chevron_right</mat-icon>
+          </div>
         </mat-card>
       </a>
     }

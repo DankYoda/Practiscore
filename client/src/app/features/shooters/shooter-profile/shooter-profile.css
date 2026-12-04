@@ -1,8 +1,77 @@
-.shooter-profile__header {
-  margin-bottom: 8px;
+.shooter-profile__hero {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  max-width: 680px;
+}
+
+.shooter-profile__identity {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .shooter-profile__username {
-  opacity: 0.7;
-  margin-top: -8px;
+  font-size: 0.9rem;
+  color: var(--mac-text-secondary);
+}
+
+.shooter-profile__titles {
+  margin-top: 4px;
+  width: fit-content;
+}
+
+.shooter-profile__details {
+  max-width: 680px;
+  overflow: hidden;
+}
+
+.shooter-profile__row {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 12px;
+  padding: 14px 20px;
+  align-items: baseline;
+}
+
+.shooter-profile__row:not(:last-child) {
+  border-bottom: 1px solid var(--mac-divider);
+}
+
+.shooter-profile__row--stacked {
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+.shooter-profile__label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--mac-text-secondary);
+}
+
+.shooter-profile__value {
+  font-size: 0.9rem;
+  color: var(--mac-text-primary);
+}
+
+.shooter-profile__bio {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--mac-text-primary);
+  white-space: pre-line;
+}
+
+.shooter-profile__empty {
+  padding: 24px 20px;
+  color: var(--mac-text-secondary);
+  font-size: 0.88rem;
+}
+
+@media (max-width: 520px) {
+  .shooter-profile__row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
 }

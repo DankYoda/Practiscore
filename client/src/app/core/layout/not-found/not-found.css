@@ -1,8 +1,39 @@
 .not-found {
   display: flex;
+  justify-content: center;
+  padding: 56px 16px;
+}
+
+.not-found__card {
+  display: flex;
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  padding: 64px 16px;
+  padding: 40px 32px;
+  max-width: 400px;
+  width: 100%;
   text-align: center;
+}
+
+.not-found__icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--mac-bg-control);
+  color: var(--mac-text-secondary);
+}
+
+.not-found__icon mat-icon {
+  font-size: 28px;
+  width: 28px;
+  height: 28px;
+}
+
+.not-found__card p {
+  color: var(--mac-text-secondary);
+  font-size: 0.9rem;
+  margin-bottom: 6px;
 }

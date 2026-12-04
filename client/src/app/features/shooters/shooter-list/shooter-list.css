@@ -1,23 +1,79 @@
-.shooter-list__filters {
-  margin-bottom: 8px;
+.shooter-list__search {
+  width: 100%;
+  max-width: 380px;
+}
+
+.shooter-list__prefix-icon {
+  color: var(--mac-text-tertiary);
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  margin-right: 4px;
 }
 
 .shooter-list__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+  gap: 14px;
 }
 
 .shooter-card-link {
   color: inherit;
   text-decoration: none;
+  display: block;
 }
 
 .shooter-card {
   height: 100%;
-  transition: box-shadow 0.15s ease;
+  padding: 14px 16px;
 }
 
 .shooter-card:hover {
-  box-shadow: var(--mat-sys-level2, 0 2px 8px rgba(0, 0, 0, 0.15));
+  transform: translateY(-2px);
+  box-shadow: var(--mac-shadow-md) !important;
+  border-color: var(--mac-border-strong) !important;
+}
+
+.shooter-card__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.shooter-card__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.shooter-card__name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--mac-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shooter-card__handle {
+  font-size: 0.8rem;
+  color: var(--mac-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shooter-card__chevron {
+  color: var(--mac-text-tertiary);
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.shooter-card:hover .shooter-card__chevron {
+  transform: translateX(3px);
+  color: var(--mac-accent);
 }

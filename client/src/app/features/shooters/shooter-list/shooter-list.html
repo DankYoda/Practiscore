@@ -1,14 +1,35 @@
-<h1>Shooters</h1>
+<div class="mac-page-header">
+  <div class="mac-page-title-group">
+    <h1>Shooters</h1>
+    @if (!loading() && !error()) {
+      <p class="mac-page-subtitle mac-tabular">
+        {{ filtered().length }} {{ filtered().length === 1 ? 'competitor' : 'competitors' }}
+      </p>
+    }
+  </div>
+</div>
 
-<div class="shooter-list__filters">
-  <mat-form-field appearance="outline">
-    <mat-label>Search</mat-label>
+<div class="mac-filter-bar">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="shooter-list__search">
+    <mat-icon matPrefix class="shooter-list__prefix-icon">search</mat-icon>
+    <mat-label>Search shooters</mat-label>
     <input
       matInput
       [ngModel]="search()"
       (ngModelChange)="search.set($event)"
       placeholder="Name or username"
     />
+    @if (search()) {
+      <button
+        mat-icon-button
+        matSuffix
+        type="button"
+        aria-label="Clear search"
+        (click)="search.set('')"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    }
   </mat-form-field>
 </div>
 
@@ -17,16 +38,31 @@
 } @else if (error()) {
   <app-error-message [error]="error()!"></app-error-message>
 } @else if (filtered().length === 0) {
-  <p>No shooters found.</p>
+  <div class="mac-empty-state">
+    <div class="mac-empty-state__icon">
+      <mat-icon>person_search</mat-icon>
+    </div>
+    <p class="mac-empty-state__title">No shooters found</p>
+    <p class="mac-empty-state__body">Try searching with a different name or username.</p>
+    @if (search()) {
+      <button mat-stroked-button type="button" (click)="search.set('')">Clear search</button>
+    }
+  </div>
 } @else {
   <div class="shooter-list__grid">
     @for (s of filtered(); track s.id) {
       <a [routerLink]="[s.id]" class="shooter-card-link">
         <mat-card appearance="outlined" class="shooter-card">
-          <mat-card-header>
-            <mat-card-title>{{ s.firstName }} {{ s.lastName }}</mat-card-title>
-            <mat-card-subtitle>&#64;{{ s.username }}</mat-card-subtitle>
-          </mat-card-header>
+          <div class="shooter-card__row">
+            <span class="mac-avatar mac-avatar--md" aria-hidden="true">
+              {{ (s.firstName.charAt(0) + s.lastName.charAt(0) || s.username.slice(0, 2)).toUpperCase() }}
+            </span>
+            <div class="shooter-card__info">
+              <h2 class="shooter-card__name">{{ s.firstName }} {{ s.lastName }}</h2>
+              <span class="shooter-card__handle">&#64;{{ s.username }}</span>
+            </div>
+            <mat-icon class="shooter-card__chevron">chevron_right</mat-icon>
+          </div>
         </mat-card>
       </a>
     }

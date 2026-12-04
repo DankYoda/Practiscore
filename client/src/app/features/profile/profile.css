@@ -1,3 +1,17 @@
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+.profile-header__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 mat-tab-group ::ng-deep .mat-mdc-tab-body-content {
-  padding: 24px 4px;
+  padding: 20px 2px 8px;
 }

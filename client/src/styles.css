@@ -1,1 +1,776 @@
-/* You can add global styles to this file, and also import other style files */
+/* ==========================================================================
+   PractiScore — macOS Sequoia / HIG Inspired Design System
+   ========================================================================== */
+
+:root {
+  /* Fonts */
+  --mac-font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter',
+    system-ui, sans-serif;
+  --mac-font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui,
+    sans-serif;
+
+  /* Surfaces */
+  --mac-bg-canvas: #f5f5f7;
+  --mac-bg-surface: #ffffff;
+  --mac-bg-surface-secondary: #f9f9fb;
+  --mac-bg-sidebar: rgba(242, 242, 247, 0.82);
+  --mac-bg-toolbar: rgba(255, 255, 255, 0.76);
+  --mac-bg-popover: rgba(255, 255, 255, 0.88);
+  --mac-bg-control: rgba(118, 118, 128, 0.1);
+  --mac-bg-control-hover: rgba(118, 118, 128, 0.16);
+  --mac-bg-input: #ffffff;
+
+  /* Text */
+  --mac-text-primary: #1d1d1f;
+  --mac-text-secondary: #6e6e73;
+  --mac-text-tertiary: #86868b;
+
+  /* Borders & Hairlines */
+  --mac-border: rgba(0, 0, 0, 0.085);
+  --mac-border-strong: rgba(0, 0, 0, 0.14);
+  --mac-divider: rgba(0, 0, 0, 0.065);
+
+  /* System Accents (Apple HIG) */
+  --mac-accent: #007aff;
+  --mac-accent-hover: #0066d6;
+  --mac-accent-soft: rgba(0, 122, 255, 0.11);
+  --mac-accent-ring: rgba(0, 122, 255, 0.28);
+
+  --mac-green: #248a3d;
+  --mac-green-soft: rgba(52, 199, 89, 0.14);
+  --mac-orange: #c96a00;
+  --mac-orange-soft: rgba(255, 149, 0, 0.14);
+  --mac-red: #d70015;
+  --mac-red-soft: rgba(255, 59, 48, 0.12);
+  --mac-purple: #8944ab;
+  --mac-purple-soft: rgba(175, 82, 222, 0.12);
+  --mac-teal: #0071a4;
+  --mac-teal-soft: rgba(48, 176, 199, 0.14);
+
+  /* Shadows */
+  --mac-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --mac-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.03);
+  --mac-shadow-md: 0 4px 14px rgba(0, 0, 0, 0.07), 0 1px 3px rgba(0, 0, 0, 0.04);
+  --mac-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(0, 0, 0, 0.05);
+  --mac-shadow-button: 0 1px 2px rgba(0, 0, 0, 0.08), inset 0 0.5px 0 rgba(255, 255, 255, 0.25);
+
+  /* Radii */
+  --mac-radius-sm: 8px;
+  --mac-radius-md: 12px;
+  --mac-radius-lg: 16px;
+  --mac-radius-pill: 9999px;
+
+  /* Material system token overrides */
+  --mat-sys-primary: var(--mac-accent);
+  --mat-sys-on-primary: #ffffff;
+  --mat-sys-surface: var(--mac-bg-canvas);
+  --mat-sys-surface-container-low: var(--mac-bg-surface);
+  --mat-sys-surface-container: var(--mac-bg-surface);
+  --mat-sys-on-surface: var(--mac-text-primary);
+  --mat-sys-on-surface-variant: var(--mac-text-secondary);
+  --mat-sys-outline: var(--mac-border-strong);
+  --mat-sys-outline-variant: var(--mac-border);
+  --mat-sys-error: var(--mac-red);
+  --mat-sys-error-container: var(--mac-red-soft);
+  --mat-sys-on-error-container: var(--mac-red);
+  --mat-sys-corner-medium: var(--mac-radius-md);
+  --mat-sys-corner-large: var(--mac-radius-lg);
+}
+
+html[data-theme='dark'] {
+  --mac-bg-canvas: #1c1c1e;
+  --mac-bg-surface: #2c2c2e;
+  --mac-bg-surface-secondary: #242426;
+  --mac-bg-sidebar: rgba(34, 34, 37, 0.86);
+  --mac-bg-toolbar: rgba(28, 28, 30, 0.78);
+  --mac-bg-popover: rgba(44, 44, 46, 0.92);
+  --mac-bg-control: rgba(118, 118, 128, 0.24);
+  --mac-bg-control-hover: rgba(118, 118, 128, 0.34);
+  --mac-bg-input: #1f1f22;
+
+  --mac-text-primary: #f5f5f7;
+  --mac-text-secondary: #a1a1a6;
+  --mac-text-tertiary: #7c7c82;
+
+  --mac-border: rgba(255, 255, 255, 0.1);
+  --mac-border-strong: rgba(255, 255, 255, 0.18);
+  --mac-divider: rgba(255, 255, 255, 0.08);
+
+  --mac-accent: #0a84ff;
+  --mac-accent-hover: #409cff;
+  --mac-accent-soft: rgba(10, 132, 255, 0.18);
+  --mac-accent-ring: rgba(10, 132, 255, 0.38);
+
+  --mac-green: #30d158;
+  --mac-green-soft: rgba(48, 209, 88, 0.18);
+  --mac-orange: #ff9f0a;
+  --mac-orange-soft: rgba(255, 159, 10, 0.18);
+  --mac-red: #ff453a;
+  --mac-red-soft: rgba(255, 69, 58, 0.18);
+  --mac-purple: #bf5af2;
+  --mac-purple-soft: rgba(191, 90, 242, 0.18);
+  --mac-teal: #64d2ff;
+  --mac-teal-soft: rgba(100, 210, 255, 0.18);
+
+  --mac-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --mac-shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.3), 0 4px 14px rgba(0, 0, 0, 0.2);
+  --mac-shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.25);
+  --mac-shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --mac-shadow-button: 0 1px 2px rgba(0, 0, 0, 0.3), inset 0 0.5px 0 rgba(255, 255, 255, 0.15);
+}
+
+/* ==========================================================================
+   Base Reset & Typography
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.mat-icon {
+  font-family: 'Material Icons Round', 'Material Icons' !important;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--mac-font-display);
+  color: var(--mac-text-primary);
+  margin: 0;
+  font-weight: 700;
+}
+
+h1 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  letter-spacing: -0.024em;
+}
+
+h2 {
+  font-size: 1.125rem;
+  line-height: 1.3;
+  letter-spacing: -0.014em;
+  font-weight: 600;
+}
+
+h3 {
+  font-size: 0.95rem;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  font-weight: 600;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--mac-accent);
+  text-decoration: none;
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+
+a:hover {
+  color: var(--mac-accent-hover);
+}
+
+/* Subtle macOS-style scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 128, 0.28);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(128, 128, 128, 0.48);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+/* ==========================================================================
+   Reusable macOS Layout Primitives
+   ========================================================================== */
+
+.mac-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.mac-page-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mac-page-subtitle {
+  font-size: 0.875rem;
+  color: var(--mac-text-secondary);
+}
+
+.mac-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--mac-accent);
+  margin-bottom: 14px;
+  padding: 4px 10px 4px 4px;
+  border-radius: var(--mac-radius-pill);
+  transition: background-color 0.15s ease;
+}
+
+.mac-back-link:hover {
+  background-color: var(--mac-accent-soft);
+}
+
+.mac-back-link mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+/* Section Headers */
+.mac-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 28px 0 12px;
+}
+
+.mac-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* macOS Badges / Pills */
+.mac-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--mac-radius-pill);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  background: var(--mac-bg-control);
+  color: var(--mac-text-secondary);
+  white-space: nowrap;
+}
+
+.mac-pill--accent {
+  background: var(--mac-accent-soft);
+  color: var(--mac-accent);
+}
+
+.mac-pill--green {
+  background: var(--mac-green-soft);
+  color: var(--mac-green);
+}
+
+.mac-pill--orange {
+  background: var(--mac-orange-soft);
+  color: var(--mac-orange);
+}
+
+.mac-pill--red {
+  background: var(--mac-red-soft);
+  color: var(--mac-red);
+}
+
+.mac-pill--purple {
+  background: var(--mac-purple-soft);
+  color: var(--mac-purple);
+}
+
+.mac-pill--capitalize {
+  text-transform: capitalize;
+}
+
+.mac-pill mat-icon {
+  font-size: 14px;
+  width: 14px;
+  height: 14px;
+}
+
+/* Tabular numbers for scores, dates, counts */
+.mac-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Score Hit Badges (A, C, D, M, NS) */
+.mac-score-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--mac-bg-control);
+  color: var(--mac-text-primary);
+}
+
+.mac-score-badge--alpha {
+  background: var(--mac-green-soft);
+  color: var(--mac-green);
+}
+
+.mac-score-badge--charlie {
+  background: var(--mac-accent-soft);
+  color: var(--mac-accent);
+}
+
+.mac-score-badge--delta {
+  background: var(--mac-orange-soft);
+  color: var(--mac-orange);
+}
+
+.mac-score-badge--penalty {
+  background: var(--mac-red-soft);
+  color: var(--mac-red);
+}
+
+/* macOS Inset Grouped Card Container */
+.mac-surface {
+  background: var(--mac-bg-surface);
+  border: 1px solid var(--mac-border);
+  border-radius: var(--mac-radius-lg);
+  box-shadow: var(--mac-shadow-sm);
+}
+
+.mac-surface--padded {
+  padding: 20px 22px;
+}
+
+/* macOS Table Wrapper */
+.mac-table-card {
+  background: var(--mac-bg-surface);
+  border: 1px solid var(--mac-border);
+  border-radius: var(--mac-radius-md);
+  box-shadow: var(--mac-shadow-sm);
+  overflow: hidden;
+  overflow-x: auto;
+}
+
+/* macOS Empty State */
+.mac-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  padding: 48px 24px;
+  background: var(--mac-bg-surface);
+  border: 1px solid var(--mac-border);
+  border-radius: var(--mac-radius-lg);
+  box-shadow: var(--mac-shadow-xs);
+  color: var(--mac-text-secondary);
+}
+
+.mac-empty-state__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--mac-bg-control);
+  color: var(--mac-text-tertiary);
+  margin-bottom: 4px;
+}
+
+.mac-empty-state__icon mat-icon {
+  font-size: 24px;
+  width: 24px;
+  height: 24px;
+}
+
+.mac-empty-state__title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--mac-text-primary);
+}
+
+.mac-empty-state__body {
+  font-size: 0.85rem;
+  color: var(--mac-text-secondary);
+  max-width: 340px;
+}
+
+/* macOS Filter Bar */
+.mac-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+/* macOS Settings Form Section */
+.mac-form-card {
+  background: var(--mac-bg-surface);
+  border: 1px solid var(--mac-border);
+  border-radius: var(--mac-radius-lg);
+  box-shadow: var(--mac-shadow-sm);
+  padding: 22px 24px;
+}
+
+.mac-form-section-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--mac-text-primary);
+  margin-bottom: 4px;
+}
+
+.mac-form-section-desc {
+  font-size: 0.82rem;
+  color: var(--mac-text-secondary);
+  margin-bottom: 16px;
+}
+
+/* macOS Monogram Avatar */
+.mac-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  background: linear-gradient(145deg, #007aff, #5856d6);
+  flex-shrink: 0;
+  user-select: none;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);
+}
+
+.mac-avatar--sm {
+  width: 32px;
+  height: 32px;
+  font-size: 0.78rem;
+}
+
+.mac-avatar--md {
+  width: 42px;
+  height: 42px;
+  font-size: 0.95rem;
+}
+
+.mac-avatar--lg {
+  width: 64px;
+  height: 64px;
+  font-size: 1.4rem;
+}
+
+.mac-avatar--squircle {
+  border-radius: 12px;
+  background: linear-gradient(145deg, #32ade6, #007aff);
+}
+
+/* macOS Brand App Icon */
+.mac-app-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #2b95ff, #0066d6);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 122, 255, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* ==========================================================================
+   Angular Material 3 -> macOS Component Overrides
+   ========================================================================== */
+
+/* Cards */
+.mat-mdc-card.mdc-card {
+  background-color: var(--mac-bg-surface) !important;
+  border-color: var(--mac-border) !important;
+  border-radius: var(--mac-radius-lg) !important;
+  box-shadow: var(--mac-shadow-sm) !important;
+  color: var(--mac-text-primary);
+  transition: transform 0.18s cubic-bezier(0.25, 0.8, 0.25, 1),
+    box-shadow 0.18s cubic-bezier(0.25, 0.8, 0.25, 1), border-color 0.18s ease;
+}
+
+.mat-mdc-card-title {
+  font-family: var(--mac-font-display) !important;
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.012em !important;
+  color: var(--mac-text-primary) !important;
+}
+
+.mat-mdc-card-subtitle {
+  font-size: 0.84rem !important;
+  color: var(--mac-text-secondary) !important;
+}
+
+/* Interactive Buttons (macOS Push Button feel) */
+.mat-mdc-unelevated-button,
+.mat-mdc-raised-button,
+.mat-mdc-outlined-button,
+.mat-mdc-button {
+  border-radius: var(--mac-radius-sm) !important;
+  font-family: var(--mac-font-sans) !important;
+  font-weight: 500 !important;
+  font-size: 0.86rem !important;
+  letter-spacing: -0.006em !important;
+  height: 36px !important;
+  padding: 0 16px !important;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease,
+    border-color 0.15s ease !important;
+}
+
+.mat-mdc-unelevated-button:active:not(:disabled),
+.mat-mdc-outlined-button:active:not(:disabled),
+.mat-mdc-button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.mat-mdc-unelevated-button:not(:disabled) {
+  background-color: var(--mac-accent) !important;
+  color: #ffffff !important;
+  box-shadow: var(--mac-shadow-button) !important;
+}
+
+.mat-mdc-unelevated-button:hover:not(:disabled) {
+  background-color: var(--mac-accent-hover) !important;
+}
+
+.mat-mdc-outlined-button:not(:disabled) {
+  background-color: var(--mac-bg-surface) !important;
+  color: var(--mac-text-primary) !important;
+  border-color: var(--mac-border-strong) !important;
+  box-shadow: var(--mac-shadow-xs) !important;
+}
+
+.mat-mdc-outlined-button:hover:not(:disabled) {
+  background-color: var(--mac-bg-surface-secondary) !important;
+  border-color: var(--mac-border-strong) !important;
+}
+
+.mat-mdc-button:not(:disabled) {
+  color: var(--mac-text-primary);
+}
+
+.mat-mdc-button.mat-warn:not(:disabled),
+.mat-mdc-outlined-button.mat-warn:not(:disabled) {
+  color: var(--mac-red) !important;
+}
+
+/* Form Fields (macOS Clean Inputs) */
+.mat-mdc-form-field {
+  font-family: var(--mac-font-sans) !important;
+  --mdc-outlined-text-field-container-shape: 9px;
+  --mdc-outlined-text-field-outline-color: var(--mac-border-strong);
+  --mdc-outlined-text-field-hover-outline-color: rgba(128, 128, 128, 0.45);
+  --mdc-outlined-text-field-focus-outline-color: var(--mac-accent);
+  --mdc-outlined-text-field-focus-outline-width: 1.5px;
+  --mdc-outlined-text-field-label-text-color: var(--mac-text-secondary);
+  --mdc-outlined-text-field-focus-label-text-color: var(--mac-accent);
+  --mdc-outlined-text-field-input-text-color: var(--mac-text-primary);
+  --mdc-outlined-text-field-input-text-placeholder-color: var(--mac-text-tertiary);
+  --mat-select-enabled-trigger-text-color: var(--mac-text-primary);
+  --mat-select-enabled-arrow-color: var(--mac-text-secondary);
+}
+
+.mat-mdc-form-field .mdc-text-field--outlined {
+  background-color: var(--mac-bg-input);
+  border-radius: 9px;
+  transition: box-shadow 0.16s ease;
+}
+
+.mat-mdc-form-field.mat-focused .mdc-text-field--outlined {
+  box-shadow: 0 0 0 3px var(--mac-accent-ring);
+}
+
+/* Select Dropdown Popover (Frosted macOS Menu) */
+.mat-mdc-select-panel {
+  background: var(--mac-bg-popover) !important;
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--mac-border-strong) !important;
+  border-radius: var(--mac-radius-md) !important;
+  box-shadow: var(--mac-shadow-lg) !important;
+  padding: 4px !important;
+}
+
+.mat-mdc-select-panel .mat-mdc-option {
+  border-radius: 7px;
+  min-height: 36px !important;
+  font-size: 0.875rem !important;
+  margin: 1px 0;
+}
+
+.mat-mdc-select-panel .mat-mdc-option:hover:not(.mdc-list-item--disabled),
+.mat-mdc-select-panel .mat-mdc-option.mdc-list-item--selected:not(.mdc-list-item--disabled) {
+  background-color: var(--mac-accent-soft) !important;
+}
+
+/* Tables (macOS Finder / Numbers List View) */
+.mat-mdc-table {
+  background: var(--mac-bg-surface) !important;
+  box-shadow: none !important;
+  width: 100%;
+}
+
+.mat-mdc-header-row {
+  background: var(--mac-bg-surface-secondary) !important;
+  height: 38px !important;
+}
+
+.mat-mdc-header-cell {
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+  color: var(--mac-text-secondary) !important;
+  border-bottom-color: var(--mac-border) !important;
+}
+
+.mat-mdc-row {
+  height: 46px !important;
+  transition: background-color 0.12s ease;
+}
+
+.mat-mdc-row:hover {
+  background-color: var(--mac-bg-surface-secondary) !important;
+}
+
+.mat-mdc-cell {
+  font-size: 0.875rem !important;
+  color: var(--mac-text-primary) !important;
+  border-bottom-color: var(--mac-divider) !important;
+}
+
+.mat-mdc-row:last-child .mat-mdc-cell {
+  border-bottom: none !important;
+}
+
+/* Tabs -> macOS Segmented Control Look */
+.mat-mdc-tab-group.mac-segmented-tabs .mat-mdc-tab-header {
+  border-bottom: none !important;
+  background: var(--mac-bg-control);
+  border-radius: 10px;
+  padding: 3px;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 4px;
+}
+
+.mat-mdc-tab-group.mac-segmented-tabs .mat-mdc-tab-list {
+  flex-grow: 0;
+}
+
+.mat-mdc-tab-group.mac-segmented-tabs .mdc-tab {
+  height: 32px !important;
+  min-width: auto !important;
+  padding: 0 16px !important;
+  border-radius: 7px !important;
+  transition: background-color 0.18s ease, box-shadow 0.18s ease, color 0.15s ease;
+}
+
+.mat-mdc-tab-group.mac-segmented-tabs .mdc-tab__text-label {
+  font-size: 0.84rem !important;
+  font-weight: 500 !important;
+  color: var(--mac-text-secondary) !important;
+}
+
+.mat-mdc-tab-group.mac-segmented-tabs .mdc-tab--active {
+  background: var(--mac-bg-surface) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0.5px 1px rgba(0, 0, 0, 0.06);
+}
+
+.mat-mdc-tab-group.mac-segmented-tabs .mdc-tab--active .mdc-tab__text-label {
+  color: var(--mac-text-primary) !important;
+  font-weight: 600 !important;
+}
+
+.mat-mdc-tab-group.mac-segmented-tabs .mdc-tab-indicator {
+  display: none !important;
+}
+
+.mat-mdc-tab-group.mac-segmented-tabs .mat-mdc-tab-ripple,
+.mat-mdc-tab-group.mac-segmented-tabs .mdc-tab__ripple {
+  display: none !important;
+}
+
+/* Expansion Panels (macOS Grouped Disclosure Cards) */
+.mat-accordion .mat-expansion-panel {
+  background: var(--mac-bg-surface) !important;
+  border: 1px solid var(--mac-border) !important;
+  border-radius: var(--mac-radius-md) !important;
+  box-shadow: var(--mac-shadow-xs) !important;
+  margin-bottom: 10px !important;
+  overflow: hidden;
+}
+
+.mat-accordion .mat-expansion-panel::before {
+  display: none;
+}
+
+.mat-expansion-panel-header-title {
+  color: var(--mac-text-primary) !important;
+  font-weight: 600 !important;
+}
+
+.mat-expansion-panel-header-description {
+  color: var(--mac-text-secondary) !important;
+}
+
+/* Snackbars (macOS Floating Pill Toast) */
+.mat-mdc-snack-bar-container .mdc-snackbar__surface {
+  background: var(--mac-bg-popover) !important;
+  color: var(--mac-text-primary) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--mac-border-strong) !important;
+  border-radius: var(--mac-radius-md) !important;
+  box-shadow: var(--mac-shadow-lg) !important;
+}
+
+.mat-mdc-snack-bar-container .mdc-snackbar__label {
+  color: var(--mac-text-primary) !important;
+  font-weight: 500;
+}
+
+/* Sidenav Container Background */
+.mat-drawer-container {
+  background-color: var(--mac-bg-canvas) !important;
+  color: var(--mac-text-primary) !important;
+}
+
+.mat-drawer {
+  background-color: var(--mac-bg-sidebar) !important;
+  color: var(--mac-text-primary) !important;
+  border-right: 1px solid var(--mac-border) !important;
+}
+
+/* Progress Spinner */
+.mat-mdc-progress-spinner circle {
+  stroke: var(--mac-accent) !important;
+}

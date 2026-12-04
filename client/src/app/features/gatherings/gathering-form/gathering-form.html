@@ -1,4 +1,16 @@
-<h1>{{ editingId ? 'Edit match' : 'New match' }}</h1>
+<a [routerLink]="editingId ? ['/matches', editingId] : ['/matches']" class="mac-back-link">
+  <mat-icon>chevron_left</mat-icon>
+  {{ editingId ? 'Back to match' : 'Matches' }}
+</a>
+
+<div class="mac-page-header">
+  <div class="mac-page-title-group">
+    <h1>{{ editingId ? 'Edit match' : 'New match' }}</h1>
+    <p class="mac-page-subtitle">
+      {{ editingId ? 'Update event details, location, and schedule.' : 'Configure details for your upcoming match.' }}
+    </p>
+  </div>
+</div>
 
 @if (loading()) {
   <app-loading-spinner></app-loading-spinner>
@@ -7,73 +19,99 @@
     <app-error-message [error]="error()!"></app-error-message>
   }
 
-  <form [formGroup]="form" (ngSubmit)="save()" class="gathering-form">
-    <mat-form-field appearance="outline" class="gathering-form__full">
-      <mat-label>Description</mat-label>
-      <input matInput formControlName="description" />
-    </mat-form-field>
+  <form [formGroup]="form" (ngSubmit)="save()" class="gathering-form-stack">
+    <section class="mac-form-card">
+      <h2 class="mac-form-section-title">Match Details</h2>
+      <p class="mac-form-section-desc">Title and discipline settings shown to shooters.</p>
 
-    <mat-form-field appearance="outline" class="gathering-form__full">
-      <mat-label>Address</mat-label>
-      <input matInput formControlName="address" />
-    </mat-form-field>
+      <div class="gathering-form__grid">
+        <mat-form-field appearance="outline" class="gathering-form__full">
+          <mat-label>Description</mat-label>
+          <input matInput formControlName="description" placeholder="e.g. Monthly USPSA Club Match" />
+        </mat-form-field>
 
-    <mat-form-field appearance="outline">
-      <mat-label>City</mat-label>
-      <input matInput formControlName="city" />
-    </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Event type</mat-label>
+          <input matInput formControlName="eventType" placeholder="match, class, etc." />
+        </mat-form-field>
 
-    <mat-form-field appearance="outline">
-      <mat-label>State</mat-label>
-      <input matInput formControlName="state" />
-    </mat-form-field>
+        <mat-form-field appearance="outline" class="gathering-form__span-2">
+          <mat-label>Match type</mat-label>
+          <mat-select formControlName="matchType">
+            @for (type of matchTypes(); track type.name) {
+              <mat-option [value]="type.name">{{ type.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </section>
 
-    <mat-form-field appearance="outline">
-      <mat-label>Country</mat-label>
-      <input matInput formControlName="country" />
-    </mat-form-field>
+    <section class="mac-form-card">
+      <h2 class="mac-form-section-title">Location</h2>
+      <p class="mac-form-section-desc">Where shooters should arrive for the event.</p>
 
-    <mat-form-field appearance="outline">
-      <mat-label>Registration opens</mat-label>
-      <input matInput type="date" formControlName="openDate" />
-    </mat-form-field>
+      <div class="gathering-form__grid">
+        <mat-form-field appearance="outline" class="gathering-form__full">
+          <mat-label>Address</mat-label>
+          <input matInput formControlName="address" />
+        </mat-form-field>
 
-    <mat-form-field appearance="outline">
-      <mat-label>Registration closes</mat-label>
-      <input matInput type="date" formControlName="closeDate" />
-    </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>City</mat-label>
+          <input matInput formControlName="city" />
+        </mat-form-field>
 
-    <mat-form-field appearance="outline">
-      <mat-label>Match starts</mat-label>
-      <input matInput type="date" formControlName="startDate" />
-    </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>State</mat-label>
+          <input matInput formControlName="state" />
+        </mat-form-field>
 
-    <mat-form-field appearance="outline">
-      <mat-label>Match ends</mat-label>
-      <input matInput type="date" formControlName="endDate" />
-    </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Country</mat-label>
+          <input matInput formControlName="country" />
+        </mat-form-field>
+      </div>
+    </section>
 
-    <mat-form-field appearance="outline">
-      <mat-label>Event type</mat-label>
-      <input matInput formControlName="eventType" placeholder="match, class, etc." />
-    </mat-form-field>
+    <section class="mac-form-card">
+      <h2 class="mac-form-section-title">Schedule &amp; Waiver</h2>
+      <p class="mac-form-section-desc">Registration window, match dates, and optional waiver text.</p>
 
-    <mat-form-field appearance="outline">
-      <mat-label>Match type</mat-label>
-      <mat-select formControlName="matchType">
-        @for (type of matchTypes(); track type.name) {
-          <mat-option [value]="type.name">{{ type.name }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
+      <div class="gathering-form__dates">
+        <mat-form-field appearance="outline">
+          <mat-label>Registration opens</mat-label>
+          <input matInput type="date" formControlName="openDate" />
+        </mat-form-field>
 
-    <mat-form-field appearance="outline" class="gathering-form__full">
-      <mat-label>Waiver</mat-label>
-      <textarea matInput formControlName="waiver" rows="3"></textarea>
-    </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Registration closes</mat-label>
+          <input matInput type="date" formControlName="closeDate" />
+        </mat-form-field>
 
-    <button mat-flat-button type="submit" [disabled]="form.invalid || saving()" class="gathering-form__full">
-      {{ editingId ? 'Save changes' : 'Create match' }}
-    </button>
+        <mat-form-field appearance="outline">
+          <mat-label>Match starts</mat-label>
+          <input matInput type="date" formControlName="startDate" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Match ends</mat-label>
+          <input matInput type="date" formControlName="endDate" />
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline" class="gathering-form__waiver">
+        <mat-label>Waiver</mat-label>
+        <textarea matInput formControlName="waiver" rows="3"></textarea>
+      </mat-form-field>
+    </section>
+
+    <div class="gathering-form__actions">
+      <a mat-stroked-button [routerLink]="editingId ? ['/matches', editingId] : ['/matches']">
+        Cancel
+      </a>
+      <button mat-flat-button type="submit" [disabled]="form.invalid || saving()">
+        {{ editingId ? 'Save changes' : 'Create match' }}
+      </button>
+    </div>
   </form>
 }

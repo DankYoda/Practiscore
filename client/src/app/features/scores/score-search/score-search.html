@@ -1,24 +1,65 @@
-<h1>Scores</h1>
-<p>Find a match to view its results.</p>
+<div class="mac-page-header">
+  <div class="mac-page-title-group">
+    <h1>Scores</h1>
+    <p class="mac-page-subtitle">Find a match to view its posted results and hit breakdowns.</p>
+  </div>
+</div>
 
-<mat-form-field appearance="outline">
-  <mat-label>Search matches</mat-label>
-  <input matInput [ngModel]="search()" (ngModelChange)="search.set($event)" placeholder="City or description" />
-</mat-form-field>
+<div class="mac-filter-bar">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="score-search__field">
+    <mat-icon matPrefix class="score-search__prefix-icon">search</mat-icon>
+    <mat-label>Search matches</mat-label>
+    <input
+      matInput
+      [ngModel]="search()"
+      (ngModelChange)="search.set($event)"
+      placeholder="City or description"
+    />
+    @if (search()) {
+      <button
+        mat-icon-button
+        matSuffix
+        type="button"
+        aria-label="Clear search"
+        (click)="search.set('')"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+  </mat-form-field>
+</div>
 
 @if (loading()) {
   <app-loading-spinner></app-loading-spinner>
 } @else if (error()) {
   <app-error-message [error]="error()!"></app-error-message>
 } @else if (filtered().length === 0) {
-  <p>No matches found.</p>
+  <div class="mac-empty-state">
+    <div class="mac-empty-state__icon">
+      <mat-icon>leaderboard</mat-icon>
+    </div>
+    <p class="mac-empty-state__title">No matches found</p>
+    <p class="mac-empty-state__body">Try searching for a different city or match description.</p>
+    @if (search()) {
+      <button mat-stroked-button type="button" (click)="search.set('')">Clear search</button>
+    }
+  </div>
 } @else {
-  <mat-nav-list>
+  <div class="mac-surface score-search__list">
     @for (g of filtered(); track g.id) {
-      <a mat-list-item [routerLink]="['/scores/gathering', g.id]">
-        <span matListItemTitle>{{ g.description }}</span>
-        <span matListItemLine>{{ g.city }}, {{ g.state }} &middot; {{ g.startDate | date: 'mediumDate' }}</span>
+      <a class="score-search__item" [routerLink]="['/scores/gathering', g.id]">
+        <div class="score-search__icon">
+          <mat-icon>emoji_events</mat-icon>
+        </div>
+        <div class="score-search__info">
+          <span class="score-search__title">{{ g.description }}</span>
+          <span class="score-search__meta">{{ g.city }}, {{ g.state }} &middot; {{ g.matchType }}</span>
+        </div>
+        <div class="score-search__right">
+          <span class="mac-pill mac-tabular">{{ g.startDate | date: 'mediumDate' }}</span>
+          <mat-icon class="score-search__chevron">chevron_right</mat-icon>
+        </div>
       </a>
     }
-  </mat-nav-list>
+  </div>
 }

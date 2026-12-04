@@ -1,9 +1,10 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { ApiError, toApiError } from '../../../core/api/http-error';
 import { ErrorMessage } from '../../../core/ui/error-message/error-message';
 import { LoadingSpinner } from '../../../core/ui/loading-spinner/loading-spinner';
@@ -12,10 +13,12 @@ import { ClubService } from '../club.service';
 @Component({
   selector: 'app-club-edit',
   imports: [
+    RouterLink,
     ReactiveFormsModule,
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
+    MatIconModule,
     ErrorMessage,
     LoadingSpinner,
   ],
@@ -28,7 +31,7 @@ export class ClubEdit implements OnInit {
   private readonly clubService = inject(ClubService);
   private readonly fb = inject(FormBuilder);
 
-  private clubId = '';
+  protected clubId = '';
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
   protected readonly error = signal<ApiError | null>(null);

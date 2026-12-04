@@ -1,10 +1,49 @@
-.gathering-form {
+.gathering-form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 760px;
+}
+
+.gathering-form__grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(140px, 1fr));
-  gap: 4px 16px;
-  max-width: 720px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 14px;
+}
+
+.gathering-form__dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 14px;
 }
 
 .gathering-form__full {
   grid-column: 1 / -1;
+}
+
+.gathering-form__span-2 {
+  grid-column: span 2;
+}
+
+.gathering-form__waiver {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.gathering-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+@media (max-width: 640px) {
+  .gathering-form__grid,
+  .gathering-form__dates {
+    grid-template-columns: 1fr;
+  }
+
+  .gathering-form__span-2 {
+    grid-column: span 1;
+  }
 }

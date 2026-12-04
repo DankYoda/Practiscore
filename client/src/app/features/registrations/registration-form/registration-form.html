@@ -3,9 +3,22 @@
 } @else if (error()) {
   <app-error-message [error]="error()!"></app-error-message>
 } @else if (gathering(); as g) {
-  <h1>Register for {{ g.description }}</h1>
+  <a [routerLink]="['/matches', g.id]" class="mac-back-link">
+    <mat-icon>chevron_left</mat-icon>
+    Back to match
+  </a>
 
-  <form [formGroup]="form" (ngSubmit)="submit()" class="registration-form">
+  <div class="mac-page-header">
+    <div class="mac-page-title-group">
+      <h1>Match Registration</h1>
+      <p class="mac-page-subtitle">{{ g.description }}</p>
+    </div>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="mac-form-card registration-form">
+    <h2 class="mac-form-section-title">Competitor Setup</h2>
+    <p class="mac-form-section-desc">Choose your division, classification, and power factor.</p>
+
     <mat-form-field appearance="outline">
       <mat-label>Division</mat-label>
       <mat-select formControlName="division">
@@ -34,13 +47,13 @@
 
     <mat-form-field appearance="outline">
       <mat-label>Member number</mat-label>
-      <input matInput formControlName="memberNumber" />
+      <input matInput formControlName="memberNumber" class="mac-tabular" />
     </mat-form-field>
 
     <div class="registration-form__actions">
-      <a mat-button [routerLink]="['/matches', g.id]">Cancel</a>
+      <a mat-stroked-button [routerLink]="['/matches', g.id]">Cancel</a>
       <button mat-flat-button type="submit" [disabled]="form.invalid || saving()">
-        Register
+        Complete registration
       </button>
     </div>
   </form>
