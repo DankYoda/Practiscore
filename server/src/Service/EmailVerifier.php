@@ -25,6 +25,9 @@ readonly class EmailVerifier {
         //TODO fix email message
         $token = $this->tokenEncoder->create($user);
 		$url = $this->verificationUrlGenerator->generate()->expand(['userId' => $user->getId(), 'token' => $token]);
+		// Escape user-controlled values before they go into the HTML body.
+		$name = htmlspecialchars($user->getFirstName(), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+		$href = htmlspecialchars((string) $url, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 		$email = (new Email())
 			->from($this->fromEmail)
 			->to($user->getEmail())
@@ -33,9 +36,9 @@ readonly class EmailVerifier {
 <html>
     <body style='font-family: Arial, sans-serif'>
         <h1><b>Please confirm your email address</b></h1>
-        <p>{$user->getFirstName()}, please take a moment to confirm your email for your account.
-			To proceed with email confirmation, please use the following link within the next 15 minutes.</p>
-        <p><a href='{$url}' target='blank'>Click here to confirm your email</a></p>
+        <p>{$name}, please take a moment to confirm your email for your account.
+			To proceed with email confirmation, please use the following link within the next 10 minutes.</p>
+        <p><a href='{$href}' target='_blank' rel='noopener'>Click here to confirm your email</a></p>
     </body>
 </html>");
 		$this->mailer->send($email);

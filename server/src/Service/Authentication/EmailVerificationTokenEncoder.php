@@ -40,7 +40,7 @@ readonly class EmailVerificationTokenEncoder
             // If the user does not exist
             if (!$user) {
                 $this->logger->info('An unexpected error occurred: A token was decoded with an user that does not exist.');
-                //throw new TokenInvalid();
+                throw new TokenInvalid();
             }
 
             // If the token issued date is before the user's from date
@@ -51,11 +51,11 @@ readonly class EmailVerificationTokenEncoder
             if ($parsedToken->get('type') !== 'email')
                 throw new TokenInvalid();
 
-            if (strtolower($parsedToken->get('email')) !== strtolower($user->getEmail()))
+            if (strtolower((string) $parsedToken->get('email')) !== strtolower($user->getEmail()))
                 throw new TokenInvalid();
 
         } catch (PasetoException) {
-            //throw new TokenInvalid();
+            throw new TokenInvalid();
         }
         return $user;
 	}

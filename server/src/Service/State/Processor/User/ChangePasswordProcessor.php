@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Service\State\Processor\User;
 
-use ApiPlatform\Exception\InvalidValueException;
+use App\Exception\InvalidValueException;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\Repository\UserRepository;

@@ -21,39 +21,50 @@ use Symfony\Component\Uid\Uuid;
         'idUser' => new Link(toProperty: 'user', fromClass: User::class),
 		'id' => new Link(fromClass: Registration::class),
 	],
+	security: "is_granted('ROLE_ADMIN') or object.getUser() === user",
+	normalizationContext: ['groups' => ['registration:read']],
 )]
 #[GetCollection(
 	uriTemplate: '/user/{idUser}/registration',
     uriVariables: [
         'idUser' => new Link(toProperty: 'user', fromClass: User::class)
 	],
+	security: "is_granted('ROLE_ADMIN') or user.getId() === request.attributes.get('idUser')",
+	normalizationContext: ['groups' => ['registration:read']],
 )]
 #[GetCollection(
 	uriTemplate: '/gathering/{idGather}/registration',
     uriVariables: [
         'idGather' => new Link(toProperty: 'gathering', fromClass: Gathering::class)
 	],
+	normalizationContext: ['groups' => ['registration:read']],
 )]
 #[Post(
     uriTemplate: '/gathering/{idGather}/registration',
 	uriVariables: [
         'idGather' => new Link(toProperty: 'gathering', fromClass: Gathering::class),
 	],
-    provider: RegistrationPostProvider::class
+    provider: RegistrationPostProvider::class,
+	normalizationContext: ['groups' => ['registration:read']],
+	denormalizationContext: ['groups' => ['registration:write']],
 )]
 #[Patch(
     uriTemplate: '/user/{idUser}/registration/{id}',
 	uriVariables: [
         'idUser' => new Link(toProperty: 'user', fromClass: User::class),
 		'id' => new Link(fromClass: Registration::class),
-	]
+	],
+	security: "is_granted('ROLE_ADMIN') or object.getUser() === user",
+	normalizationContext: ['groups' => ['registration:read']],
+	denormalizationContext: ['groups' => ['registration:write']],
 )]
 #[Delete(
     uriTemplate: '/user/{idUser}/registration/{id}',
 	uriVariables: [
         'idUser' => new Link(toProperty: 'user', fromClass: User::class),
 		'id' => new Link(fromClass: Registration::class),
-	]
+	],
+	security: "is_granted('ROLE_ADMIN') or object.getUser() === user",
 )]
 class Registration
 {
@@ -64,28 +75,30 @@ class Registration
 			'fixed' => true,
 		]
 	)]
-	#[Groups(['user:default:read'])]
+	#[Groups(['user:default:read', 'registration:read'])]
 	private readonly string $id;
+	#[ORM\Column(length: 255, nullable: true)]
+	#[Groups(['user:default:read', 'registration:read', 'registration:write'])]
+	private ?string $division = null;
+	#[ORM\Column(length: 255, nullable: true)]
+	#[Groups(['user:default:read', 'registration:read', 'registration:write'])]
+	private ?string $classification = null;
+	#[ORM\Column(length: 255, nullable: true)]
+	#[Groups(['user:default:read', 'registration:read', 'registration:write'])]
+	private ?string $powerFactor = null;
 	#[ORM\Column(length: 255)]
-	#[Groups(['user:default:read'])]
-	private ?string $division;
-	#[ORM\Column(length: 255)]
-	#[Groups(['user:default:read'])]
-	private ?string $classification;
-	#[ORM\Column(length: 255)]
-	#[Groups(['user:default:read'])]
-	private ?string $powerFactor;
-	#[ORM\Column(length: 255)]
-	#[Groups(['user:default:read'])]
+	#[Groups(['user:default:read', 'registration:read', 'registration:write'])]
 	private string $memberNumber = '';
 	#[ORM\Column]
-	#[Groups(['user:default:read'])]
+	#[Groups(['user:default:read', 'registration:read', 'registration:write'])]
 	private int $category = 0;
 	#[ORM\ManyToOne(targetEntity: User::class, inversedBy: "registrations")]
 	#[ORM\JoinColumn(name: 'id_user', referencedColumnName: 'id')]
+	#[Groups(['registration:read'])]
 	private User $user;
 	#[ORM\ManyToOne(targetEntity: Gathering::class, inversedBy: "registrations")]
 	#[ORM\JoinColumn(name: 'id_gathering', referencedColumnName: 'id')]
+	#[Groups(['registration:read'])]
 	private Gathering $gathering;
 
 	public function __construct(

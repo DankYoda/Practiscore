@@ -7,3 +7,14 @@ api_platform:
             vary: ['Content-Type', 'Authorization', 'Origin']
     mapping:
         paths: ['%kernel.project_dir%/src/Model/Entity']
+    exception_to_status:
+        # Defaults (setting this key replaces them, so they are restated here)
+        Symfony\Component\Serializer\Exception\ExceptionInterface: 400
+        ApiPlatform\Metadata\Exception\InvalidArgumentException: 400
+        Doctrine\ORM\OptimisticLockException: 409
+        # Bad, tampered or expired email/password-reset tokens are client errors, not 500s
+        App\Exception\TokenInvalid: 400
+        App\Exception\TokenExpired: 400
+        App\Exception\InvalidValueException: 422
+        App\Exception\UserExistsException: 409
+        Symfony\Component\Security\Core\Exception\UserNotFoundException: 404

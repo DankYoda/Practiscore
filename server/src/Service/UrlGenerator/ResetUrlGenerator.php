@@ -17,6 +17,6 @@ readonly class ResetUrlGenerator {
      * @see https://uri.thephpleague.com/uri/7.0/uri-template/
      */
     public function generate(): UriTemplate {
-        return new UriTemplate("{$this->urlGenerator->getClientUrl()}#/forgot/set?userId={userId}&token={token}");
+        return new UriTemplate("{$this->urlGenerator->getClientUrl()}reset-password?userId={userId}&token={token}");
     }
 }
