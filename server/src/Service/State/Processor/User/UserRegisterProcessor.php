@@ -11,6 +11,7 @@ use App\Repository\UserRepository;
 use App\Service\EmailVerifier;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
+use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 readonly class UserRegisterProcessor implements ProcessorInterface
@@ -21,6 +22,7 @@ readonly class UserRegisterProcessor implements ProcessorInterface
 		private UserRepository $userRepository,
 		private UserPasswordHasherInterface $passwordHasher,
         private ValidatorInterface $validator,
+        private ClockInterface $clock,
 	)
 	{
 
@@ -33,7 +35,7 @@ readonly class UserRegisterProcessor implements ProcessorInterface
 		if ($this->userRepository->findBy(['username'=>$user->getUsername()]))
 			throw new UserExistsException('A user exists with that username.');
 
-		$user->setPassword($this->passwordHasher->hashPassword($user, $data->plainPassword));
+		$user->setPassword($this->passwordHasher->hashPassword($user, $data->plainPassword), $this->clock->now());
         $this->validator->validate($user, $operation->getValidationContext() ?? []);
 		$this->entityManager->persist($user);
 		$this->entityManager->flush();

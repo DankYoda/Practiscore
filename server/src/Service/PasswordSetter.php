@@ -58,7 +58,6 @@ readonly class PasswordSetter {
         if($this->passwordHasher->isPasswordValid($user, $newPassword))
             throw new InvalidValueException('New Password cannot be old password');
 
-        $user->setPassword($this->passwordHasher->hashPassword($user, $newPassword));
-        $user->setPasswordChanged($this->clock->now());
+        $user->setPassword($this->passwordHasher->hashPassword($user, $newPassword), $this->clock->now());
 	}
 }

@@ -14,11 +14,13 @@ class GatheringRepository extends ServiceEntityRepository {
 		parent::__construct($registry, Gathering::class);
 	}
 
-	public function save(Gathering $entity): void {
+	public function save(Gathering $entity, bool $flush = false): void {
 		$this->getEntityManager()->persist($entity);
+		if ($flush) $this->getEntityManager()->flush();
 	}
 
 	public function remove(Gathering $entity, bool $flush = false): void {
 		$this->getEntityManager()->remove($entity);
+		if ($flush) $this->getEntityManager()->flush();
 	}
 }

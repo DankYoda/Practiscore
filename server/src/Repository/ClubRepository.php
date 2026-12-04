@@ -15,11 +15,13 @@ class ClubRepository extends ServiceEntityRepository {
 		parent::__construct($registry, Club::class);
 	}
 
-	public function save(Club $entity): void {
+	public function save(Club $entity, bool $flush = false): void {
 		$this->getEntityManager()->persist($entity);
+		if ($flush) $this->getEntityManager()->flush();
 	}
 
 	public function remove(Club $entity, bool $flush = false): void {
 		$this->getEntityManager()->remove($entity);
+		if ($flush) $this->getEntityManager()->flush();
 	}
 }

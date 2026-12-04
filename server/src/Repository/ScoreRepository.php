@@ -16,11 +16,13 @@ class ScoreRepository extends ServiceEntityRepository {
 		parent::__construct($registry, Score::class);
 	}
 
-	public function save(Score $entity): void {
+	public function save(Score $entity, bool $flush = false): void {
 		$this->getEntityManager()->persist($entity);
+		if ($flush) $this->getEntityManager()->flush();
 	}
 
 	public function remove(Score $entity, bool $flush = false): void {
 		$this->getEntityManager()->remove($entity);
+		if ($flush) $this->getEntityManager()->flush();
 	}
 }

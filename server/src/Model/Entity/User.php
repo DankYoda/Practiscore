@@ -370,11 +370,14 @@ class User implements UserInterface, PasswordUpgraderInterface, PasswordAuthenti
 		return $this->password;
 	}
 	
-	public function setPassword(string $password): void
+	/**
+	 * Sets the (already hashed) password. Tokens issued before $changedAt stop working,
+	 * which signs out existing sessions and invalidates outstanding reset links.
+	 */
+	public function setPassword(string $hashedPassword, DateTimeImmutable $changedAt): void
 	{
-		$this->password = $password;
-		$this->passwordChanged = new DateTimeImmutable();
-		$this->notBefore = null;
+		$this->password = $hashedPassword;
+		$this->setPasswordChanged($changedAt);
 	}
 
 	public function getTitles(): string

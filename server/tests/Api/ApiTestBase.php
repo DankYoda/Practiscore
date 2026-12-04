@@ -54,7 +54,7 @@ abstract class ApiTestBase extends ApiTestCase
 		$user = new User($username, "$username@example.com");
 		$user->setFirstName(ucfirst($username));
 		$hasher = static::getContainer()->get('security.user_password_hasher');
-		$user->setPassword($hasher->hashPassword($user, self::PASSWORD));
+		$user->setPassword($hasher->hashPassword($user, self::PASSWORD), new \DateTimeImmutable('-1 minute'));
 		if ($managedClub) $user->setManagedClub($em->getReference(Club::class, $managedClub->getId()));
 		if ($admin) $user->setAdmin(1);
 		$em->persist($user);
