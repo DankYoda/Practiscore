@@ -91,6 +91,19 @@ final class EmailFlowTest extends ApiTestBase
 		self::assertSame(422, $login(self::PASSWORD));
 	}
 
+	public function testResetRequestAcceptsUrlEncodedAddresses(): void
+	{
+		// The client URL-encodes the address (encodeURIComponent), so "+" and "@" arrive as %2B and %40.
+		$user = new User('plus', 'carol+test@example.com');
+		$user->setPassword('x', new \DateTimeImmutable('-1 minute'));
+		$this->em()->persist($user);
+		$this->em()->flush();
+
+		self::assertSame(204, $this->request('POST', '/user/carol%2Btest%40example.com/password/reset/send')->getStatusCode());
+		self::assertEmailCount(1);
+		self::assertSame('carol+test@example.com', self::getMailerMessage()->getTo()[0]->getAddress());
+	}
+
 	public function testPasswordResetRejectsOtherTokenTypes(): void
 	{
 		$carol = $this->createUser('carol');
