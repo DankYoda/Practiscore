@@ -1,41 +1,75 @@
 ---
-title: Praciscore
+title: PractiScore
 ---
 classDiagram
-    User --> Club: managedClub
-    User --> Club: homeClub
+    User "*" --> "0..1" Club: homeClub
+    User "0..1" --> "0..1" Club: managedClub
     User --> "*" Registration: registrations
     User --> "*" Score: scores
     class User {
-        firstName: string
-        lastName: string
+        id: uuid
         username: string
         email: string
-        emailVerified: boolean
+        emailVerified: bool
         password: string
         passwordChanged: DateTimeImmutable
-        notBefore: DateTimeImmutable
+        notBefore: ?DateTimeImmutable
+        firstName: string
+        lastName: string
         titles: string
         guns: string
         optics: string
         ammo: string
-        sponsors: string
-        divisions: string
-        sports: string
         instagramHandle: string
         bio: string
         admin: int
     }
+
     Club --> "*" Gathering: gatherings
     class Club {
-        website: string
+        id: uuid
+        name: string
         email: string
         address: string
         socials: string
+        website: string
     }
+
+    Gathering "*" --> Club: club
+    Gathering --> "*" Registration: registrations
+    Gathering --> "*" Score: scores
+    class Gathering {
+        id: uuid
+        address: string
+        city: string
+        state: string
+        country: string
+        description: string
+        openDate: DateTimeImmutable
+        closeDate: DateTimeImmutable
+        startDate: DateTimeImmutable
+        endDate: DateTimeImmutable
+        price: float
+        waiver: string
+        eventType: string
+        matchType: string
+    }
+
+    Registration "*" --> User: user
+    Registration "*" --> Gathering: gathering
+    class Registration {
+        id: uuid
+        division: ?string
+        classification: ?string
+        powerFactor: ?string
+        memberNumber: string
+        category: int (Category bitmask)
+    }
+
     Score "*" --> User: user
     Score "*" --> Gathering: gathering
     class Score {
+        id: uuid
         alpha: int
         charlie: int
         delta: int
@@ -43,71 +77,36 @@ classDiagram
         noShoot: int
     }
 
-    Registration "*" --> User: user
-    Registration "*" --> Gathering: gathering
-    class Registration {
-        division: ?string
-        classification: ?string
-        powerFactor: ?string
-        memberNumber: string
-        category: int
+    Video "*" --> User: user
+    class Video {
+        id: uuid
+        url: string
+        description: string
     }
 
-    Gathering --> "*" Registration: registrations
-    Gathering "*" --> Club: club
-    Gathering --> "*" Score: scores
-    class Gathering {
-        address: string
-        state: string
-        city: string
-        country: string
-        description: string
-        openDate: DateTimeImmutable
-        closeDate: DateTimeImmutable
-        startDate: DateTimeImmutable
-        endDate: DateTimeImmutable
-        waiver: string
-        eventType: ?string
-        matchType: ?string
-        price: float
-    }
     MatchType --> "*" Division: divisions
-    MatchType --> "*" Classification: classes
-    MatchType --> "*" Category: categories
+    MatchType --> "*" Classification: classifications
     class MatchType {
         name: string
+        category: int
     }
-    Division "*" --> MatchType: matchType
     class Division {
         name: string
     }
-    Classification "*" --> MatchType: matchType
     class Classification {
         name: string
         ordinal: int
     }
 
     class Category {
-        name: string
-    }
-
-    class Category {
-        <<enumeration>>
-        Junior: 0x1
-        Senior: 0x2
-        Super Senior: 0x3
-        Lady: 0x4
-        Law Enforcement: 0x5
-        Military: 0x6
-        Foreign: 0x7
-        Distinguished Participant: 0x8
-        Youth: 0x9
-        Junior: 0x10
-        Senior: 0x11
-        Lady: 0x12
-    }
-
-    Video "*" --> User: user
-    class Video {
-        url: string
+        <<bit flags>>
+        JUNIOR = 1 << 0
+        SENIOR = 1 << 1
+        SUPER_SENIOR = 1 << 2
+        LADY = 1 << 3
+        LAW_ENFORCEMENT = 1 << 4
+        MILITARY = 1 << 5
+        FOREIGN = 1 << 6
+        DISTINGUISHED_PARTICIPANT = 1 << 7
+        YOUTH = 1 << 8
     }

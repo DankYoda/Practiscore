@@ -3,30 +3,30 @@ declare(strict_types=1);
 
 namespace App\Service\UrlGenerator;
 
-
 use Symfony\Component\HttpFoundation\RequestStack;
 
+/**
+ * Base URL of the Angular client, used to build links in emails.
+ */
 readonly class ClientUrlGenerator {
 
-
-    public function __construct(private RequestStack $requestStack,
-                                private string       $clientUrl) {}
+    public function __construct(
+        private RequestStack $requestStack,
+        private string $clientUrl,
+    ) {}
 
     /**
-     * Gets the Client base url according to info obtained from the request.
+     * The configured CLIENT_URL; if it is empty, the origin of the current request
+     * (for when the client is served from the same host as the API).
+     * Always ends with a slash.
      */
     public function getClientUrl(): string {
-        if ($this->clientUrl) return $this->clientUrl;
-        $request = $this->requestStack->getCurrentRequest();
+        if ($this->clientUrl !== '')
+            return rtrim($this->clientUrl, '/') . '/';
 
-        $origin = $request->getSchemeAndHttpHost();
-        if ($origin === "http://localhost:8000" && !str_ends_with($request->getBaseUrl(), '/server/public/index.php'))
-            $origin = "http://localhost:4200";
+        $request = $this->requestStack->getCurrentRequest()
+            ?? throw new \LogicException('CLIENT_URL must be set when generating client links outside a request.');
 
-        $path = $request->getBaseUrl() . "../../../../client/public/";
-        if (!str_ends_with($request->getBaseUrl(), '/server/public/index.php'))
-            $path = "/";
-
-        return $origin . $path;
+        return $request->getSchemeAndHttpHost() . '/';
     }
 }

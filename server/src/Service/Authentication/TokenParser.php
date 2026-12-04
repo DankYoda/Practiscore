@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Service\Authentication;
 
 use App\Exception\TokenExpired;
+use App\Exception\TokenInvalid;
 use ParagonIE\Paseto\Exception\PasetoException;
 use ParagonIE\Paseto\Exception\RuleViolation;
 use ParagonIE\Paseto\JsonToken;
@@ -41,6 +42,9 @@ readonly class TokenParser
                 throw new TokenExpired();
 
             throw $ex;
+        } catch (\Throwable) {
+            // Malformed input (e.g. bad base64) surfaces as non-Paseto errors; treat it as an invalid token.
+            throw new TokenInvalid();
         }
     }
 }

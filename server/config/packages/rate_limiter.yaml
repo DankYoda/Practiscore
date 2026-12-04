@@ -1,0 +1,12 @@
+framework:
+    rate_limiter:
+        # Caps how often one address/account can be sent a verification or reset email.
+        email_target:
+            policy: sliding_window
+            limit: 3
+            interval: '15 minutes'
+        # Caps how many of those emails a single client IP can trigger.
+        email_ip:
+            policy: sliding_window
+            limit: 10
+            interval: '1 hour'

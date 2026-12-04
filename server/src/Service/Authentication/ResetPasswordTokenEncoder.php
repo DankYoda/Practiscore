@@ -51,6 +51,11 @@ readonly class ResetPasswordTokenEncoder
 
             if ($parsedToken->get('type') !== 'password')
                 throw new TokenInvalid();
+
+            // Single use: the token is bound to the password it was issued against,
+            // so it stops working as soon as the password changes.
+            if (!hash_equals($this->passwordFingerprint($user), (string) $parsedToken->get('pwd')))
+                throw new TokenInvalid();
         } catch (PasetoException) {
             throw new TokenInvalid();
         }
@@ -67,11 +72,18 @@ readonly class ResetPasswordTokenEncoder
             ->setPurpose(Purpose::local())
             ->setClaims([
                 'type'=>'password',
-                'user'=>$user->getId()
+                'user'=>$user->getId(),
+                'pwd'=>$this->passwordFingerprint($user),
             ])
             ->setNotBefore($this->clock->now())
             ->setExpiration($this->clock->now()->add(new DateInterval('PT10M')))
             ->setIssuedAt($this->clock->now())
             ->toString();
+    }
+
+    /** A short, keyed fingerprint of the current password hash (never the hash itself). */
+    private function passwordFingerprint(User $user): string
+    {
+        return substr(hash_hmac('sha256', $user->getPassword(), $this->password), 0, 32);
     }
 }

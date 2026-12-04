@@ -40,6 +40,9 @@ readonly class TokenHandler implements AccessTokenHandlerInterface
 				throw new CustomUserMessageAuthenticationException('API token is expired');
 			
 			throw new CustomUserMessageAuthenticationException("The Token is invalid");
+		} catch (\Throwable) {
+			// Malformed cookie values (e.g. bad base64) are not PasetoExceptions; reject them the same way.
+			throw new CustomUserMessageAuthenticationException("The Token is invalid");
 		}
 		//check issued before
 		$user = $this->userRepository->find($token->get('id'));

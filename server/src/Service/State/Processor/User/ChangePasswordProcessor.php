@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Service\State\Processor\User;
 
-use ApiPlatform\Exception\InvalidValueException;
+use App\Exception\InvalidValueException;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\Repository\UserRepository;
@@ -32,8 +32,7 @@ class ChangePasswordProcessor implements ProcessorInterface
 			throw new InvalidValueException("Old Password doesn't match");
 		if($this->passwordHasher->isPasswordValid($user, $data->newPassword))
 			throw new InvalidValueException('New Password cannot be old password');
-		$user->setPassword($this->passwordHasher->hashPassword($user, $data->newPassword));
-		$user->setPasswordChanged($this->clock->now());
+		$user->setPassword($this->passwordHasher->hashPassword($user, $data->newPassword), $this->clock->now());
 		$this->entityManager->persist($user);
 		$this->entityManager->flush();
 		return $user;

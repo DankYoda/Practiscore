@@ -45,7 +45,9 @@ use Symfony\Component\Uid\Uuid;
         'idGather' => new Link(toProperty: 'gathering', fromClass: Gathering::class),
         'idUser' => new Link(toProperty: 'user', fromClass: User::class),
     ],
-	provider: ScorePostProvider::class
+	provider: ScorePostProvider::class,
+	// Scores may be entered by the shooter, the manager of the hosting club, or an admin.
+	securityPostDenormalize: "is_granted('ROLE_ADMIN') or object.getUser() === user or object.getGathering().getClub() === user.getManagedClub()",
 )]
 #[Patch(
 	uriTemplate: '/gathering/{idGather}/user/{idUser}/score/{id}',
@@ -54,7 +56,8 @@ use Symfony\Component\Uid\Uuid;
         'idUser' => new Link(toProperty: 'user', fromClass: User::class),
 		'id' => new Link(fromClass: Score::class),
     ],
-	provider: ScoreGetProvider::class
+	provider: ScoreGetProvider::class,
+	security: "is_granted('ROLE_ADMIN') or object.getUser() === user or object.getGathering().getClub() === user.getManagedClub()",
 )]
 #[ORM\Entity]
 class Score

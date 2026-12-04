@@ -28,6 +28,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\ORM\Mapping\JoinColumn;
+use Doctrine\ORM\Mapping\ManyToOne;
 use Doctrine\ORM\Mapping\OneToOne;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
@@ -39,12 +40,8 @@ use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity]
-#[Get(
-    uriTemplate: '/user/me',
-    normalizationContext: ['groups' => ['user:default:read']],
-    security: "is_granted('IS_AUTHENTICATED_FULLY')",
-    provider: CurrentUserProvider::class,
-)]
+// Quoted because "user" is a reserved word in PostgreSQL.
+#[ORM\Table(name: '`user`')]
 #[Get(
     uriTemplate: '/user/{id}',
     uriVariables: [
@@ -53,6 +50,14 @@ use Symfony\Component\Validator\Constraints as Assert;
     requirements: ['id' => Requirement::UUID],
     normalizationContext: ['groups' => ['user:default:read']],
     security: "is_granted('ROLE_ADMIN') or object === user",
+)]
+// Declared after /user/{id} on purpose: API Platform builds User IRIs from the first Get, and this one has no {id}.
+#[Get(
+    uriTemplate: '/user/me',
+    // Label the response with the user's canonical IRI rather than /user/me.
+    normalizationContext: ['groups' => ['user:default:read'], 'item_uri_template' => '/user/{id}'],
+    security: "is_granted('IS_AUTHENTICATED_FULLY')",
+    provider: CurrentUserProvider::class,
 )]
 #[Get(
     uriTemplate: '/user/{id}/profile',
@@ -209,7 +214,7 @@ class User implements UserInterface, PasswordUpgraderInterface, PasswordAuthenti
 	    'user:public:read',
 	    'user:patch:write',
     ])]
-    private string $titles;
+    private string $titles = '';
     #[ORM\Column(length: 255)]
     #[Groups([
 		'user:default:read',
@@ -265,7 +270,7 @@ class User implements UserInterface, PasswordUpgraderInterface, PasswordAuthenti
 	)]
 	private ?DateTimeImmutable $notBefore = null;
 	
-	#[OneToOne(targetEntity: Club::class)]
+	#[ManyToOne(targetEntity: Club::class)]
 	#[JoinColumn(name: 'id_home_club', referencedColumnName: 'id', nullable: true)]
 	#[Groups(['user:default:read', 'user:public:read'])]
 	private ?Club $homeClub = null;
@@ -365,11 +370,14 @@ class User implements UserInterface, PasswordUpgraderInterface, PasswordAuthenti
 		return $this->password;
 	}
 	
-	public function setPassword(string $password): void
+	/**
+	 * Sets the (already hashed) password. Tokens issued before $changedAt stop working,
+	 * which signs out existing sessions and invalidates outstanding reset links.
+	 */
+	public function setPassword(string $hashedPassword, DateTimeImmutable $changedAt): void
 	{
-		$this->password = $password;
-		$this->passwordChanged = new DateTimeImmutable();
-		$this->notBefore = null;
+		$this->password = $hashedPassword;
+		$this->setPasswordChanged($changedAt);
 	}
 
 	public function getTitles(): string

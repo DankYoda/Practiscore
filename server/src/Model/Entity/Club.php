@@ -7,6 +7,7 @@ use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\Patch;
+use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
@@ -72,6 +73,7 @@ class Club{
 		$this->name = $name;
 		$this->email = $email;
 		$this->address = $address;
+		$this->gatherings = new ArrayCollection();
 	}
 	
 	public function getId(): string

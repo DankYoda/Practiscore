@@ -11,8 +11,9 @@ use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\Service\State\Provider\Video\VideoPostProvider;
 use Doctrine\ORM\Mapping\JoinColumn;
-use Doctrine\ORM\Mapping\OneToOne;
+use Doctrine\ORM\Mapping\ManyToOne;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Uid\Uuid;
 
 #[ORM\Entity]
@@ -22,12 +23,14 @@ use Symfony\Component\Uid\Uuid;
 		'idUser' => new Link(toProperty: 'user', fromClass: User::class),
 		'id' => new Link(fromClass: Video::class),
 	],
+	normalizationContext: ['groups' => ['video:read']],
 )]
 #[GetCollection(
 	uriTemplate: '/user/{idUser}/video',
 	uriVariables: [
 		'idUser' => new Link(toProperty: 'user', fromClass: User::class),
-	]
+	],
+	normalizationContext: ['groups' => ['video:read']],
 )]
 #[Post(
 	uriTemplate: '/user/{idUser}/video',
@@ -35,6 +38,9 @@ use Symfony\Component\Uid\Uuid;
 		'idUser' => new Link(toProperty: 'user', fromClass: User::class),
 	],
 	provider: VideoPostProvider::class,
+	security: "is_granted('ROLE_ADMIN') or user.getId() === request.attributes.get('idUser')",
+	normalizationContext: ['groups' => ['video:read']],
+	denormalizationContext: ['groups' => ['video:write']],
 )]
 #[Patch(
 	uriTemplate: '/user/{idUser}/video/{id}',
@@ -42,6 +48,9 @@ use Symfony\Component\Uid\Uuid;
 		'idUser' => new Link(toProperty: 'user', fromClass: User::class),
 		'id' => new Link(fromClass: Video::class),
 	],
+	security: "is_granted('ROLE_ADMIN') or object.getUser() === user",
+	normalizationContext: ['groups' => ['video:read']],
+	denormalizationContext: ['groups' => ['video:write']],
 )]
 #[Delete(
 	uriTemplate: '/user/{idUser}/video/{id}',
@@ -49,6 +58,7 @@ use Symfony\Component\Uid\Uuid;
 		'idUser' => new Link(toProperty: 'user', fromClass: User::class),
 		'id' => new Link(fromClass: Video::class),
 	],
+	security: "is_granted('ROLE_ADMIN') or object.getUser() === user",
 )]
 class Video
 {
@@ -59,14 +69,17 @@ class Video
 			'fixed' => true,
 		]
 	)]
+	#[Groups(['video:read'])]
 	private readonly string $id;
 	#[ORM\Column(length: 255)]
+	#[Groups(['video:read', 'video:write'])]
 	private string $url;
 
 	#[ORM\Column(length: 255)]
+	#[Groups(['video:read', 'video:write'])]
 	private string $description;
-	#[OneToOne(targetEntity: User::class)]
-	#[JoinColumn(name: 'id_user', referencedColumnName: 'id', nullable: true)]
+	#[ManyToOne(targetEntity: User::class)]
+	#[JoinColumn(name: 'id_user', referencedColumnName: 'id', nullable: false)]
 	private User $user;
 
 	public function __construct(
