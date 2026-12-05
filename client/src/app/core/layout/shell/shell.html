@@ -38,6 +38,15 @@
           <nav class="shell__nav-list" aria-label="Account navigation">
             <a
               class="shell__nav-item"
+              routerLink="/home"
+              routerLinkActive="shell__link--active"
+              (click)="isHandset() && drawer.close()"
+            >
+              <mat-icon class="shell__nav-icon">home</mat-icon>
+              <span>Home</span>
+            </a>
+            <a
+              class="shell__nav-item"
               routerLink="/profile"
               routerLinkActive="shell__link--active"
               (click)="isHandset() && drawer.close()"

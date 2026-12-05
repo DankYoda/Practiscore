@@ -431,6 +431,59 @@ a:hover {
   margin-bottom: 20px;
 }
 
+/* macOS Segmented Control */
+.mac-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: var(--mac-bg-control);
+  border-radius: 10px;
+}
+
+.mac-segmented__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--mac-text-secondary);
+  font-family: var(--mac-font-sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.14s ease, box-shadow 0.16s ease;
+}
+
+.mac-segmented__btn mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+}
+
+.mac-segmented__btn:hover {
+  color: var(--mac-text-primary);
+}
+
+.mac-segmented__btn--active {
+  background: var(--mac-bg-surface);
+  color: var(--mac-text-primary);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0.5px 1px rgba(0, 0, 0, 0.06);
+}
+
+.mac-segmented__count {
+  font-size: 0.74rem;
+  color: var(--mac-text-tertiary);
+}
+
+.mac-segmented__btn--active .mac-segmented__count {
+  color: var(--mac-text-secondary);
+}
+
 /* macOS Settings Form Section */
 .mac-form-card {
   background: var(--mac-bg-surface);

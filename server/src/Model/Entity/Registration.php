@@ -9,10 +9,12 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
+use App\Service\State\Processor\Registration\RegistrationWriteProcessor;
 use App\Service\State\Provider\Registration\RegistrationPostProvider;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Uid\Uuid;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity]
 #[Get(
@@ -45,6 +47,7 @@ use Symfony\Component\Uid\Uuid;
         'idGather' => new Link(toProperty: 'gathering', fromClass: Gathering::class),
 	],
     provider: RegistrationPostProvider::class,
+	processor: RegistrationWriteProcessor::class,
 	normalizationContext: ['groups' => ['registration:read']],
 	denormalizationContext: ['groups' => ['registration:write']],
 )]
@@ -55,6 +58,7 @@ use Symfony\Component\Uid\Uuid;
 		'id' => new Link(fromClass: Registration::class),
 	],
 	security: "is_granted('ROLE_ADMIN') or object.getUser() === user",
+	processor: RegistrationWriteProcessor::class,
 	normalizationContext: ['groups' => ['registration:read']],
 	denormalizationContext: ['groups' => ['registration:write']],
 )]
@@ -92,6 +96,10 @@ class Registration
 	#[ORM\Column]
 	#[Groups(['user:default:read', 'registration:read', 'registration:write'])]
 	private int $category = 0;
+	#[ORM\Column(nullable: true)]
+	#[Assert\Positive]
+	#[Groups(['user:default:read', 'registration:read', 'registration:write'])]
+	private ?int $squad = null;
 	#[ORM\ManyToOne(targetEntity: User::class, inversedBy: "registrations")]
 	#[ORM\JoinColumn(name: 'id_user', referencedColumnName: 'id')]
 	#[Groups(['registration:read'])]
@@ -164,6 +172,16 @@ class Registration
 	public function setCategory(int $category): void
 	{
 		$this->category = $category;
+	}
+
+	public function getSquad(): ?int
+	{
+		return $this->squad;
+	}
+
+	public function setSquad(?int $squad): void
+	{
+		$this->squad = $squad;
 	}
 	
 	public function getUser(): User

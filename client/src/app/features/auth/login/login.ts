@@ -53,7 +53,7 @@ export class Login {
           this.submitting.set(false);
           return;
         }
-        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') ?? '/profile';
+        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') ?? '/home';
         this.router.navigateByUrl(returnUrl);
       },
       error: (err) => {

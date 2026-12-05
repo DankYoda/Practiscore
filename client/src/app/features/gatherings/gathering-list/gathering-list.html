@@ -3,28 +3,113 @@
     <h1>Matches &amp; Events</h1>
     @if (!loading() && !error()) {
       <p class="mac-page-subtitle mac-tabular">
-        {{ filtered().length }} {{ filtered().length === 1 ? 'event' : 'events' }} available
+        {{ filtered().length }} {{ filtered().length === 1 ? 'event' : 'events' }}
+        @if (timeframe() === 'upcoming') {
+          upcoming
+        } @else if (timeframe() === 'past') {
+          completed
+        } @else {
+          total
+        }
       </p>
     }
   </div>
 
-  @if (auth.managedClubId()) {
-    <a mat-flat-button routerLink="new">
-      <mat-icon>add</mat-icon>
-      New match
-    </a>
+  <div class="gathering-list__header-actions">
+    <div class="mac-segmented" role="group" aria-label="View mode">
+      <button
+        type="button"
+        class="mac-segmented__btn"
+        [class.mac-segmented__btn--active]="viewMode() === 'grid'"
+        [attr.aria-pressed]="viewMode() === 'grid'"
+        (click)="viewMode.set('grid')"
+      >
+        <mat-icon>grid_view</mat-icon>
+        <span>Cards</span>
+      </button>
+      <button
+        type="button"
+        class="mac-segmented__btn"
+        [class.mac-segmented__btn--active]="viewMode() === 'calendar'"
+        [attr.aria-pressed]="viewMode() === 'calendar'"
+        (click)="viewMode.set('calendar')"
+      >
+        <mat-icon>calendar_month</mat-icon>
+        <span>Calendar</span>
+      </button>
+    </div>
+
+    @if (auth.managedClubId()) {
+      <a mat-flat-button routerLink="new">
+        <mat-icon>add</mat-icon>
+        New match
+      </a>
+    }
+  </div>
+</div>
+
+<div class="gathering-list__toolbar">
+  <div class="mac-segmented" role="group" aria-label="Timeframe">
+    <button
+      type="button"
+      class="mac-segmented__btn"
+      [class.mac-segmented__btn--active]="timeframe() === 'upcoming'"
+      [attr.aria-pressed]="timeframe() === 'upcoming'"
+      (click)="setTimeframe('upcoming')"
+    >
+      <span>Upcoming</span>
+      <span class="mac-segmented__count mac-tabular">{{ upcomingCount() }}</span>
+    </button>
+    <button
+      type="button"
+      class="mac-segmented__btn"
+      [class.mac-segmented__btn--active]="timeframe() === 'past'"
+      [attr.aria-pressed]="timeframe() === 'past'"
+      (click)="setTimeframe('past')"
+    >
+      <span>Past</span>
+      <span class="mac-segmented__count mac-tabular">{{ pastCount() }}</span>
+    </button>
+    <button
+      type="button"
+      class="mac-segmented__btn"
+      [class.mac-segmented__btn--active]="timeframe() === 'all'"
+      [attr.aria-pressed]="timeframe() === 'all'"
+      (click)="setTimeframe('all')"
+    >
+      <span>All</span>
+      <span class="mac-segmented__count mac-tabular">{{ gatherings().length }}</span>
+    </button>
+  </div>
+
+  <button
+    type="button"
+    class="gathering-list__toggle-pill"
+    [class.gathering-list__toggle-pill--active]="openRegistrationOnly()"
+    [attr.aria-pressed]="openRegistrationOnly()"
+    (click)="toggleOpenRegistration()"
+  >
+    <mat-icon>{{ openRegistrationOnly() ? 'check_circle' : 'how_to_reg' }}</mat-icon>
+    <span>Registration open</span>
+  </button>
+
+  @if (hasActiveFilters()) {
+    <button mat-button type="button" class="gathering-list__clear-btn" (click)="clearFilters()">
+      <mat-icon>filter_alt_off</mat-icon>
+      Clear filters
+    </button>
   }
 </div>
 
 <div class="mac-filter-bar gathering-list__filters">
   <mat-form-field appearance="outline" subscriptSizing="dynamic" class="gathering-list__search">
     <mat-icon matPrefix class="gathering-list__prefix-icon">search</mat-icon>
-    <mat-label>Search matches</mat-label>
+    <mat-label>Search matches &amp; classes</mat-label>
     <input
       matInput
       [ngModel]="search()"
       (ngModelChange)="search.set($event)"
-      placeholder="City or description"
+      placeholder="Title, city, state, or discipline"
     />
     @if (search()) {
       <button
@@ -39,7 +124,7 @@
     }
   </mat-form-field>
 
-  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="gathering-list__type">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="gathering-list__select">
     <mat-label>Event type</mat-label>
     <mat-select [ngModel]="eventTypeFilter()" (ngModelChange)="eventTypeFilter.set($event)">
       <mat-option [value]="null">All types</mat-option>
@@ -48,43 +133,102 @@
       }
     </mat-select>
   </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="gathering-list__select">
+    <mat-label>Match type</mat-label>
+    <mat-select [ngModel]="matchTypeFilter()" (ngModelChange)="matchTypeFilter.set($event)">
+      <mat-option [value]="null">All disciplines</mat-option>
+      @for (type of matchTypes(); track type) {
+        <mat-option [value]="type">{{ type }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="gathering-list__select gathering-list__select--sm">
+    <mat-label>State</mat-label>
+    <mat-select [ngModel]="stateFilter()" (ngModelChange)="stateFilter.set($event)">
+      <mat-option [value]="null">All states</mat-option>
+      @for (state of states(); track state) {
+        <mat-option [value]="state">{{ state }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="gathering-list__select gathering-list__select--sm">
+    <mat-label>Price</mat-label>
+    <mat-select [ngModel]="priceFilter()" (ngModelChange)="priceFilter.set($event)">
+      <mat-option value="all">Any price</mat-option>
+      <mat-option value="free">Free</mat-option>
+      <mat-option value="paid">Paid</mat-option>
+    </mat-select>
+  </mat-form-field>
 </div>
 
 @if (loading()) {
   <app-loading-spinner></app-loading-spinner>
 } @else if (error()) {
   <app-error-message [error]="error()!"></app-error-message>
+} @else if (viewMode() === 'calendar') {
+  <app-gathering-calendar [gatherings]="filtered()" [todayDay]="todayDay"></app-gathering-calendar>
 } @else if (filtered().length === 0) {
   <div class="mac-empty-state">
     <div class="mac-empty-state__icon">
       <mat-icon>event_busy</mat-icon>
     </div>
-    <p class="mac-empty-state__title">No matches found</p>
-    <p class="mac-empty-state__body">
-      Try adjusting your search or filter criteria to see more upcoming events.
+    <p class="mac-empty-state__title">
+      @if (timeframe() === 'upcoming' && !hasActiveFilters()) {
+        No upcoming matches or events
+      } @else {
+        No matches found
+      }
     </p>
-    @if (search() || eventTypeFilter()) {
-      <button
-        mat-stroked-button
-        type="button"
-        (click)="search.set(''); eventTypeFilter.set(null)"
-      >
-        Clear filters
-      </button>
-    }
+    <p class="mac-empty-state__body">
+      @if (timeframe() === 'upcoming' && !hasActiveFilters() && pastCount() > 0) {
+        There are {{ pastCount() }} completed {{ pastCount() === 1 ? 'event' : 'events' }} in the archive.
+      } @else {
+        Try adjusting your search or filter criteria to see more events.
+      }
+    </p>
+    <div class="gathering-list__empty-actions">
+      @if (hasActiveFilters()) {
+        <button mat-stroked-button type="button" (click)="clearFilters()">Clear filters</button>
+      }
+      @if (timeframe() === 'upcoming' && pastCount() > 0) {
+        <button mat-stroked-button type="button" (click)="setTimeframe('all')">
+          Show all events
+        </button>
+      }
+    </div>
   </div>
 } @else {
   <div class="gathering-list__grid">
     @for (g of filtered(); track g.id) {
+      @let status = registrationStatus(g);
+      @let cap = capacitySummary(g);
       <a [routerLink]="[g.id]" class="gathering-card-link">
         <mat-card appearance="outlined" class="gathering-card">
           <div class="gathering-card__top">
             <div class="gathering-card__badges">
               <span class="mac-pill mac-pill--accent mac-pill--capitalize">{{ g.eventType }}</span>
               <span class="mac-pill">{{ g.matchType }}</span>
+              @if (g.matchLevel) {
+                <span class="mac-pill mac-pill--purple">{{ g.matchLevel }}</span>
+              }
+              @if (status) {
+                <span
+                  class="mac-pill"
+                  [class.mac-pill--green]="status.kind === 'open'"
+                  [class.mac-pill--orange]="status.kind === 'upcoming' || status.kind === 'closing_soon'"
+                  [class.mac-pill--red]="status.kind === 'closed' || status.kind === 'full'"
+                >
+                  {{ status.label }}
+                </span>
+              }
             </div>
             @if (g.price > 0) {
               <span class="gathering-card__price mac-tabular">{{ g.price | currency }}</span>
+            } @else {
+              <span class="mac-pill mac-pill--green">Free</span>
             }
           </div>
 
@@ -97,8 +241,33 @@
             </div>
             <div class="gathering-card__row mac-tabular">
               <mat-icon>calendar_today</mat-icon>
-              <span>{{ g.startDate | date: 'mediumDate' : dateTimezone }} &ndash; {{ g.endDate | date: 'mediumDate' : dateTimezone }}</span>
+              <span>
+                {{ g.startDate | date: 'mediumDate' : dateTimezone }}
+                @if (g.endDate !== g.startDate) {
+                  &ndash; {{ g.endDate | date: 'mediumDate' : dateTimezone }}
+                }
+              </span>
             </div>
+            @if (cap || g.roundCount) {
+              <div class="gathering-card__logistics mac-tabular">
+                @if (cap) {
+                  <span
+                    class="gathering-card__stat"
+                    [class.gathering-card__stat--low]="cap.isLow"
+                    [class.gathering-card__stat--full]="cap.isFull"
+                  >
+                    <mat-icon>groups</mat-icon>
+                    {{ cap.label }}
+                  </span>
+                }
+                @if (g.roundCount) {
+                  <span class="gathering-card__stat">
+                    <mat-icon>adjust</mat-icon>
+                    ~{{ g.roundCount }} rds
+                  </span>
+                }
+              </div>
+            }
           </div>
 
           <div class="gathering-card__footer">

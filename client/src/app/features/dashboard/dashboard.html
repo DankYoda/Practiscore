@@ -1,0 +1,322 @@
+<div class="mac-page-header">
+  <div class="mac-page-title-group">
+    <h1>Welcome back, {{ displayName() }}</h1>
+    <p class="mac-page-subtitle">
+      @if (summary().homeClub; as club) {
+        Home club:
+        <a [routerLink]="['/clubs', club.id]">{{ club.name }}</a>
+      } @else {
+        Track your upcoming matches, classes, and registrations in one place.
+      }
+    </p>
+  </div>
+
+  <div class="dash__actions">
+    <a mat-stroked-button routerLink="/matches">
+      <mat-icon>event</mat-icon>
+      Browse matches
+    </a>
+    @if (auth.managedClubId()) {
+      <a mat-flat-button routerLink="/matches/new">
+        <mat-icon>add</mat-icon>
+        New match
+      </a>
+    }
+  </div>
+</div>
+
+@if (auth.currentUser(); as user) {
+  @if (!user.emailVerified) {
+    <div class="dash__banner" role="status">
+      <div class="dash__banner-copy">
+        <mat-icon>mark_email_unread</mat-icon>
+        <div>
+          <strong>Verify your email address</strong>
+          <p>
+            Confirm {{ user.email }} to receive match registration updates and password resets.
+          </p>
+          @if (verifySent()) {
+            <span class="dash__banner-ok">Verification email sent — check your inbox.</span>
+          }
+          @if (verifyError()) {
+            <app-error-message [error]="verifyError()!"></app-error-message>
+          }
+        </div>
+      </div>
+
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="resendingVerify() || verifySent()"
+        (click)="resendVerification()"
+      >
+        {{ verifySent() ? 'Sent' : resendingVerify() ? 'Sending…' : 'Resend email' }}
+      </button>
+    </div>
+  }
+}
+
+@if (loading()) {
+  <app-loading-spinner></app-loading-spinner>
+} @else if (error()) {
+  <app-error-message [error]="error()!"></app-error-message>
+} @else {
+  <div class="dash__kpis">
+    <div class="mac-surface dash__kpi">
+      <span class="dash__kpi-label">Upcoming Registered</span>
+      <span class="dash__kpi-val mac-tabular">{{ summary().upcomingRegistered.length }}</span>
+      <span class="dash__kpi-sub">
+        @if (summary().nextEventCountdown; as next) {
+          Next event: {{ next }}
+        } @else {
+          None scheduled yet
+        }
+      </span>
+    </div>
+
+    <a routerLink="/matches" class="mac-surface dash__kpi dash__kpi--link">
+      <span class="dash__kpi-label">Open to Join</span>
+      <span class="dash__kpi-val mac-tabular">{{ summary().openToJoin.length }}</span>
+      <span class="dash__kpi-sub">Matches &amp; classes with open registration</span>
+    </a>
+
+    <div class="mac-surface dash__kpi">
+      <span class="dash__kpi-label">Completed Events</span>
+      <span class="dash__kpi-val mac-tabular">{{ summary().pastRegistered.length }}</span>
+      <span class="dash__kpi-sub">Past matches &amp; classes attended</span>
+    </div>
+  </div>
+
+  @if (actionError()) {
+    <app-error-message [error]="actionError()!"></app-error-message>
+  }
+
+  <div class="mac-section-header">
+    <div class="mac-section-title">
+      <h2>My Upcoming Schedule</h2>
+      <span class="mac-pill mac-tabular">{{ summary().upcomingRegistered.length }}</span>
+    </div>
+    <a routerLink="/profile" class="dash__section-link">Edit registrations</a>
+  </div>
+
+  @if (summary().upcomingRegistered.length === 0) {
+    <div class="mac-empty-state">
+      <div class="mac-empty-state__icon">
+        <mat-icon>event_available</mat-icon>
+      </div>
+      <p class="mac-empty-state__title">No upcoming registrations</p>
+      <p class="mac-empty-state__body">
+        Sign up for an upcoming match or clinic to track dates, gear setup, and club details here.
+      </p>
+      <a mat-flat-button routerLink="/matches">Find a match</a>
+    </div>
+  } @else {
+    <div class="mac-surface dash__list">
+      @for (item of summary().upcomingRegistered; track item.registration.id) {
+        <div class="dash__reg-row">
+          <div class="dash__reg-main">
+            <div class="dash__pills">
+              @if (item.countdown) {
+                <span class="mac-pill mac-pill--green">{{ item.countdown }}</span>
+              }
+              <span class="mac-pill mac-pill--accent mac-pill--capitalize">
+                {{ item.gathering.eventType }}
+              </span>
+              <span class="mac-pill">{{ item.gathering.matchType }}</span>
+            </div>
+
+            <a [routerLink]="['/matches', item.gathering.id]" class="dash__item-title">
+              {{ item.gathering.description }}
+            </a>
+
+            <div class="dash__meta mac-tabular">
+              <span>
+                {{ item.gathering.startDate | date: 'mediumDate' : dateTimezone }}
+                @if (item.gathering.endDate !== item.gathering.startDate) {
+                  &ndash; {{ item.gathering.endDate | date: 'mediumDate' : dateTimezone }}
+                }
+              </span>
+              <span>&middot;</span>
+              <span>{{ item.gathering.city }}, {{ item.gathering.state }}</span>
+              @if (item.clubName) {
+                <span>&middot;</span>
+                <span>{{ item.clubName }}</span>
+              }
+            </div>
+
+            <div class="dash__setup">
+              @if (item.registration.division) {
+                <span>{{ item.registration.division }}</span>
+              }
+              @if (item.registration.classification) {
+                <span>Class {{ item.registration.classification }}</span>
+              }
+              @if (item.registration.powerFactor) {
+                <span>{{ item.registration.powerFactor }}</span>
+              }
+              @if (item.registration.memberNumber) {
+                <span class="mac-tabular">#{{ item.registration.memberNumber }}</span>
+              }
+              @if (item.registration.squad) {
+                <span class="mac-tabular">Squad {{ item.registration.squad }}</span>
+              }
+            </div>
+          </div>
+
+          <div class="dash__reg-actions">
+            @if (confirmingWithdrawId() === item.registration.id) {
+              <button
+                mat-stroked-button
+                color="warn"
+                type="button"
+                [disabled]="withdrawingId() === item.registration.id"
+                (click)="confirmWithdraw(item)"
+              >
+                {{ withdrawingId() === item.registration.id ? 'Withdrawing…' : 'Confirm withdraw' }}
+              </button>
+              <button mat-button type="button" (click)="cancelWithdrawPrompt()">Keep</button>
+            } @else {
+              <a mat-stroked-button [routerLink]="['/matches', item.gathering.id]">Details</a>
+              <button
+                mat-button
+                color="warn"
+                type="button"
+                (click)="requestWithdraw(item.registration.id)"
+              >
+                Withdraw
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <div class="dash__columns">
+    <section>
+      <div class="mac-section-header">
+        <div class="mac-section-title">
+          <h2>Home Club</h2>
+          @if (summary().homeClub) {
+            <span class="mac-pill mac-tabular">{{ summary().homeClubUpcoming.length }}</span>
+          }
+        </div>
+        @if (summary().homeClub; as club) {
+          <a [routerLink]="['/clubs', club.id]" class="dash__section-link">View club</a>
+        }
+      </div>
+
+      @if (summary().homeClub; as club) {
+        @if (summary().homeClubUpcoming.length === 0) {
+          <div class="mac-surface mac-surface--padded dash__muted">
+            <strong>{{ club.name }}</strong> hasn't posted any upcoming events yet.
+          </div>
+        } @else {
+          <div class="mac-surface dash__list">
+            @for (item of summary().homeClubUpcoming; track item.gathering.id) {
+              <div class="dash__compact-row">
+                <div class="dash__compact-main">
+                  <a [routerLink]="['/matches', item.gathering.id]" class="dash__item-title">
+                    {{ item.gathering.description }}
+                  </a>
+                  <span class="dash__meta mac-tabular">
+                    {{ item.gathering.startDate | date: 'mediumDate' : dateTimezone }} &middot;
+                    {{ item.gathering.eventType }} &middot; {{ item.gathering.matchType }}
+                  </span>
+                </div>
+                <div class="dash__compact-right">
+                  @if (item.isRegistered) {
+                    <span class="mac-pill mac-pill--green">Registered</span>
+                  } @else if (item.status?.kind === 'open' || item.status?.kind === 'closing_soon') {
+                    <a mat-stroked-button [routerLink]="['/matches', item.gathering.id, 'register']">
+                      Register
+                    </a>
+                  } @else if (item.status) {
+                    <span
+                      class="mac-pill"
+                      [class.mac-pill--orange]="item.status.kind === 'upcoming'"
+                      [class.mac-pill--red]="item.status.kind === 'closed' || item.status.kind === 'full'"
+                    >
+                      {{ item.status.label }}
+                    </span>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+      } @else {
+        <div class="mac-surface mac-surface--padded dash__muted">
+          <p>No home club selected yet.</p>
+          <a mat-stroked-button routerLink="/clubs" class="dash__inline-cta">Explore clubs</a>
+        </div>
+      }
+    </section>
+
+    <section>
+      <div class="mac-section-header">
+        <div class="mac-section-title">
+          <h2>Open for Registration</h2>
+          <span class="mac-pill mac-tabular">{{ summary().openToJoin.length }}</span>
+        </div>
+        <a routerLink="/matches" class="dash__section-link">See all</a>
+      </div>
+
+      @if (summary().openToJoin.length === 0) {
+        <div class="mac-surface mac-surface--padded dash__muted">
+          You're already signed up for all currently open matches and classes.
+        </div>
+      } @else {
+        <div class="mac-surface dash__list">
+          @for (item of summary().openToJoin.slice(0, 5); track item.gathering.id) {
+            <div class="dash__compact-row">
+              <div class="dash__compact-main">
+                <a [routerLink]="['/matches', item.gathering.id]" class="dash__item-title">
+                  {{ item.gathering.description }}
+                </a>
+                <span class="dash__meta mac-tabular">
+                  {{ item.gathering.startDate | date: 'mediumDate' : dateTimezone }} &middot;
+                  {{ item.gathering.city }}, {{ item.gathering.state }} &middot;
+                  {{ item.gathering.price > 0 ? (item.gathering.price | currency) : 'Free' }}
+                </span>
+              </div>
+              <a mat-stroked-button [routerLink]="['/matches', item.gathering.id, 'register']">
+                Register
+              </a>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  </div>
+
+  @if (summary().pastRegistered.length > 0) {
+    <div class="mac-section-header">
+      <div class="mac-section-title">
+        <h2>Past Events</h2>
+        <span class="mac-pill mac-tabular">{{ summary().pastRegistered.length }}</span>
+      </div>
+      <a routerLink="/scores" class="dash__section-link">All results</a>
+    </div>
+
+    <div class="mac-surface dash__list">
+      @for (item of summary().pastRegistered.slice(0, 4); track item.registration.id) {
+        <div class="dash__compact-row">
+          <div class="dash__compact-main">
+            <a [routerLink]="['/matches', item.gathering.id]" class="dash__item-title">
+              {{ item.gathering.description }}
+            </a>
+            <span class="dash__meta mac-tabular">
+              {{ item.gathering.startDate | date: 'mediumDate' : dateTimezone }} &middot;
+              {{ item.gathering.city }}, {{ item.gathering.state }}
+              @if (item.registration.division) {
+                &middot; {{ item.registration.division }}
+              }
+            </span>
+          </div>
+          <a mat-stroked-button [routerLink]="['/scores', item.gathering.id]">View results</a>
+        </div>
+      }
+    </div>
+  }
+}

@@ -50,6 +50,7 @@ export class Shell {
 
   protected readonly sectionTitle = computed(() => {
     const url = this.currentUrl();
+    if (url.startsWith('/home')) return 'Home';
     if (url.startsWith('/matches')) return 'Matches & Events';
     if (url.startsWith('/clubs')) return 'Clubs';
     if (url.startsWith('/shooters')) return 'Shooters';

@@ -30,6 +30,11 @@ export const routes: Routes = [
       import('./app/features/shooters/shooters.routes').then((m) => m.SHOOTERS_ROUTES),
   },
   {
+    path: 'home',
+    canActivate: [authGuard],
+    loadComponent: () => import('./app/features/dashboard/dashboard').then((m) => m.Dashboard),
+  },
+  {
     path: 'profile',
     canActivate: [authGuard],
     loadComponent: () => import('./app/features/profile/profile').then((m) => m.Profile),

@@ -9,6 +9,7 @@ export interface Registration {
   powerFactor: string | null;
   memberNumber: string;
   category: number;
+  squad?: number | null;
   user: Iri | User;
   gathering: Iri | Gathering;
 }
@@ -19,4 +20,5 @@ export interface RegistrationWriteInput {
   powerFactor: string | null;
   memberNumber: string;
   category: number;
+  squad?: number | null;
 }

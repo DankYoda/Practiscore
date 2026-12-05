@@ -13,6 +13,12 @@ export interface Gathering {
   startDate: string;
   endDate: string;
   price: number;
+  capacity?: number | null;
+  squadCount?: number | null;
+  squadCapacity?: number | null;
+  roundCount?: number | null;
+  matchLevel?: string | null;
+  registrationCount?: number;
   waiver: string;
   eventType: string;
   matchType: string;
@@ -29,6 +35,12 @@ export interface GatheringWriteInput {
   closeDate: string;
   startDate: string;
   endDate: string;
+  price?: number;
+  capacity?: number | null;
+  squadCount?: number | null;
+  squadCapacity?: number | null;
+  roundCount?: number | null;
+  matchLevel?: string | null;
   waiver: string;
   eventType: string;
   matchType: string;

@@ -1,0 +1,159 @@
+<div class="mac-surface cal">
+  <div class="cal__header">
+    <div class="cal__row">
+      <h2>{{ monthData().label }}</h2>
+      <span class="mac-pill mac-tabular">
+        {{ monthData().eventCount }} {{ monthData().eventCount === 1 ? 'event' : 'events' }}
+      </span>
+    </div>
+
+    <div class="cal__row">
+      @if (canJumpToNearest()) {
+        <button mat-stroked-button type="button" (click)="jumpToNearestEvent()">
+          <mat-icon>event</mat-icon>
+          Next event
+        </button>
+      }
+      <button mat-stroked-button type="button" (click)="goToday()">Today</button>
+      <div class="cal__nav" role="group" aria-label="Change month">
+        <button
+          mat-icon-button
+          type="button"
+          class="cal__nav-btn"
+          aria-label="Previous month"
+          (click)="prevMonth()"
+        >
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        <button
+          mat-icon-button
+          type="button"
+          class="cal__nav-btn"
+          aria-label="Next month"
+          (click)="nextMonth()"
+        >
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="cal__weekdays" aria-hidden="true">
+    @for (day of weekdays; track day) {
+      <div class="cal__weekday">{{ day }}</div>
+    }
+  </div>
+
+  <div class="cal__grid" role="grid" [attr.aria-label]="monthData().label">
+    @for (cell of monthData().days; track cell.dayKey) {
+      <div
+        class="cal__cell"
+        role="gridcell"
+        tabindex="0"
+        [class.cal__cell--outside]="!cell.inCurrentMonth"
+        [class.cal__cell--today]="cell.isToday"
+        [class.cal__cell--selected]="cell.dayKey === selectedDayKey()"
+        [attr.aria-label]="cell.dayKey + ', ' + cell.gatherings.length + ' events'"
+        (click)="selectDay(cell)"
+        (keydown.enter)="selectDay(cell)"
+        (keydown.space)="$event.preventDefault(); selectDay(cell)"
+      >
+        <div class="cal__day-top">
+          <span class="cal__day-num mac-tabular">{{ cell.dayNumber }}</span>
+          @if (cell.gatherings.length > 0) {
+            <span class="cal__dots" aria-hidden="true">
+              @for (g of cell.gatherings.slice(0, 3); track g.id) {
+                <span
+                  class="cal__dot"
+                  [class.cal__dot--open]="registrationStatus(g)?.kind === 'open' || registrationStatus(g)?.kind === 'closing_soon'"
+                  [class.cal__dot--past]="registrationStatus(g)?.kind === 'past'"
+                ></span>
+              }
+            </span>
+          }
+        </div>
+
+        <div class="cal__events">
+          @for (g of cell.gatherings.slice(0, maxChipsPerDay); track g.id) {
+            <a
+              [routerLink]="['/matches', g.id]"
+              class="cal__chip"
+              [class.cal__chip--open]="registrationStatus(g)?.kind === 'open' || registrationStatus(g)?.kind === 'closing_soon'"
+              [class.cal__chip--past]="registrationStatus(g)?.kind === 'past'"
+              [title]="g.description + ' — ' + g.city + ', ' + g.state"
+              (click)="$event.stopPropagation()"
+            >
+              {{ g.description }}
+            </a>
+          }
+          @if (cell.gatherings.length > maxChipsPerDay) {
+            <span class="cal__more mac-tabular">
+              +{{ cell.gatherings.length - maxChipsPerDay }} more
+            </span>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+@if (selectedCell(); as cell) {
+  <div class="mac-surface cal__agenda">
+    <div class="cal__agenda-head">
+      <h3>
+        @if (cell.gatherings.length > 0) {
+          Events on {{ selectedDayLabel() }}
+        } @else {
+          No events on {{ selectedDayLabel() }}
+        }
+      </h3>
+      <span class="mac-pill mac-tabular">{{ cell.gatherings.length }}</span>
+    </div>
+
+    @if (cell.gatherings.length === 0) {
+      <p class="cal__agenda-empty">
+        Select a highlighted date on the calendar to inspect matches or classes scheduled that day.
+      </p>
+    } @else {
+      @for (g of cell.gatherings; track g.id) {
+        @let status = registrationStatus(g);
+        <a [routerLink]="['/matches', g.id]" class="cal__agenda-item">
+          <div class="cal__agenda-main">
+            <div class="cal__row">
+              <span class="mac-pill mac-pill--accent mac-pill--capitalize">{{ g.eventType }}</span>
+              <span class="mac-pill">{{ g.matchType }}</span>
+              @if (g.matchLevel) {
+                <span class="mac-pill mac-pill--purple">{{ g.matchLevel }}</span>
+              }
+              @if (status) {
+                <span
+                  class="mac-pill"
+                  [class.mac-pill--green]="status.kind === 'open'"
+                  [class.mac-pill--orange]="status.kind === 'upcoming' || status.kind === 'closing_soon'"
+                  [class.mac-pill--red]="status.kind === 'closed' || status.kind === 'full'"
+                >
+                  {{ status.label }}
+                </span>
+              }
+            </div>
+            <span class="cal__agenda-title">{{ g.description }}</span>
+            <span class="cal__agenda-meta mac-tabular">
+              {{ g.city }}, {{ g.state }} &middot;
+              {{ g.startDate | date: 'mediumDate' : dateTimezone }}
+              @if (g.endDate !== g.startDate) {
+                &ndash; {{ g.endDate | date: 'mediumDate' : dateTimezone }}
+              }
+            </span>
+          </div>
+
+          <div class="cal__agenda-right">
+            <span class="cal__agenda-price mac-tabular">
+              {{ g.price > 0 ? (g.price | currency) : 'Free' }}
+            </span>
+            <mat-icon>chevron_right</mat-icon>
+          </div>
+        </a>
+      }
+    }
+  </div>
+}

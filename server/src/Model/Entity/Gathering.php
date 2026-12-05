@@ -17,6 +17,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping\JoinColumn;
 use Doctrine\ORM\Mapping\ManyToOne;
 use Symfony\Component\Uid\Uuid;
+use Symfony\Component\Validator\Constraints as Assert;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
@@ -82,7 +83,22 @@ class Gathering
 	)]
 	private DateTimeImmutable $endDate;
 	#[ORM\Column]
+	#[Assert\GreaterThanOrEqual(0)]
 	private float $price = 0;
+	#[ORM\Column(nullable: true)]
+	#[Assert\Positive]
+	private ?int $capacity = null;
+	#[ORM\Column(nullable: true)]
+	#[Assert\Positive]
+	private ?int $squadCount = null;
+	#[ORM\Column(nullable: true)]
+	#[Assert\Positive]
+	private ?int $squadCapacity = null;
+	#[ORM\Column(nullable: true)]
+	#[Assert\PositiveOrZero]
+	private ?int $roundCount = null;
+	#[ORM\Column(length: 50, nullable: true)]
+	private ?string $matchLevel = null;
 	#[ORM\Column(length: 255)]
 	private string $waiver;
 	#[ORM\Column(length: 255)]
@@ -202,6 +218,71 @@ class Gathering
 	public function setEndDate(DateTimeImmutable $endDate): void
 	{
 		$this->endDate = $endDate;
+	}
+
+	public function getPrice(): float
+	{
+		return $this->price;
+	}
+
+	public function setPrice(float $price): void
+	{
+		$this->price = $price;
+	}
+
+	public function getCapacity(): ?int
+	{
+		return $this->capacity;
+	}
+
+	public function setCapacity(?int $capacity): void
+	{
+		$this->capacity = $capacity;
+	}
+
+	public function getSquadCount(): ?int
+	{
+		return $this->squadCount;
+	}
+
+	public function setSquadCount(?int $squadCount): void
+	{
+		$this->squadCount = $squadCount;
+	}
+
+	public function getSquadCapacity(): ?int
+	{
+		return $this->squadCapacity;
+	}
+
+	public function setSquadCapacity(?int $squadCapacity): void
+	{
+		$this->squadCapacity = $squadCapacity;
+	}
+
+	public function getRoundCount(): ?int
+	{
+		return $this->roundCount;
+	}
+
+	public function setRoundCount(?int $roundCount): void
+	{
+		$this->roundCount = $roundCount;
+	}
+
+	public function getMatchLevel(): ?string
+	{
+		return $this->matchLevel;
+	}
+
+	public function setMatchLevel(?string $matchLevel): void
+	{
+		$this->matchLevel = $matchLevel;
+	}
+
+	public function getRegistrationCount(): int
+	{
+		return $this->registrations->count();
 	}
 	
 	public function getWaiver(): string

@@ -45,19 +45,27 @@ export class GatheringForm implements OnInit {
   protected readonly error = signal<ApiError | null>(null);
   protected readonly matchTypes = signal<MatchType[]>([]);
 
-  protected readonly form = this.fb.nonNullable.group({
-    description: ['', Validators.required],
-    address: ['', Validators.required],
-    city: ['', Validators.required],
-    state: ['', Validators.required],
-    country: ['', Validators.required],
-    openDate: ['', Validators.required],
-    closeDate: ['', Validators.required],
-    startDate: ['', Validators.required],
-    endDate: ['', Validators.required],
-    waiver: [''],
-    eventType: ['', Validators.required],
-    matchType: ['', Validators.required],
+  protected readonly matchLevels = ['Level I', 'Level II', 'Level III'];
+
+  protected readonly form = this.fb.group({
+    description: this.fb.nonNullable.control('', Validators.required),
+    address: this.fb.nonNullable.control('', Validators.required),
+    city: this.fb.nonNullable.control('', Validators.required),
+    state: this.fb.nonNullable.control('', Validators.required),
+    country: this.fb.nonNullable.control('', Validators.required),
+    openDate: this.fb.nonNullable.control('', Validators.required),
+    closeDate: this.fb.nonNullable.control('', Validators.required),
+    startDate: this.fb.nonNullable.control('', Validators.required),
+    endDate: this.fb.nonNullable.control('', Validators.required),
+    price: this.fb.nonNullable.control(0, Validators.min(0)),
+    capacity: this.fb.control<number | null>(null, Validators.min(1)),
+    squadCount: this.fb.control<number | null>(null, Validators.min(1)),
+    squadCapacity: this.fb.control<number | null>(null, Validators.min(1)),
+    roundCount: this.fb.control<number | null>(null, Validators.min(0)),
+    matchLevel: this.fb.nonNullable.control(''),
+    waiver: this.fb.nonNullable.control(''),
+    eventType: this.fb.nonNullable.control('', Validators.required),
+    matchType: this.fb.nonNullable.control('', Validators.required),
   });
 
   ngOnInit(): void {
@@ -87,6 +95,12 @@ export class GatheringForm implements OnInit {
           closeDate: fromApiDate(gathering.closeDate),
           startDate: fromApiDate(gathering.startDate),
           endDate: fromApiDate(gathering.endDate),
+          price: gathering.price ?? 0,
+          capacity: gathering.capacity ?? null,
+          squadCount: gathering.squadCount ?? null,
+          squadCapacity: gathering.squadCapacity ?? null,
+          roundCount: gathering.roundCount ?? null,
+          matchLevel: gathering.matchLevel ?? '',
           waiver: gathering.waiver,
           eventType: gathering.eventType,
           matchType: gathering.matchType,
@@ -113,6 +127,12 @@ export class GatheringForm implements OnInit {
       closeDate: toApiDate(form.closeDate),
       startDate: toApiDate(form.startDate),
       endDate: toApiDate(form.endDate),
+      price: Number(form.price ?? 0),
+      capacity: form.capacity ? Number(form.capacity) : null,
+      squadCount: form.squadCount ? Number(form.squadCount) : null,
+      squadCapacity: form.squadCapacity ? Number(form.squadCapacity) : null,
+      roundCount: form.roundCount !== null && form.roundCount !== undefined ? Number(form.roundCount) : null,
+      matchLevel: form.matchLevel.trim() || null,
     };
     const request = this.editingId
       ? this.gatheringService.patch(clubId, this.editingId, value)

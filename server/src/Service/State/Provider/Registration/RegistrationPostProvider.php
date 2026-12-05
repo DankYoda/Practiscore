@@ -31,6 +31,9 @@ readonly class RegistrationPostProvider implements ProviderInterface
             'user' => $this->security->getUser()
         ]))
             throw new ConflictHttpException("Already registered for event");
+        $capacity = $gathering->getCapacity();
+        if ($capacity !== null && $gathering->getRegistrationCount() >= $capacity)
+            throw new ConflictHttpException("Event is full");
         return new Registration($this->security->getUser(), $gathering);
     }
 }

@@ -43,6 +43,41 @@
             }
           </mat-select>
         </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Match level</mat-label>
+          <mat-select formControlName="matchLevel">
+            <mat-option value="">None / Club</mat-option>
+            @for (level of matchLevels; track level) {
+              <mat-option [value]="level">{{ level }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Price ($)</mat-label>
+          <input matInput type="number" min="0" step="1" formControlName="price" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Capacity (max spots)</mat-label>
+          <input matInput type="number" min="1" step="1" formControlName="capacity" placeholder="Unlimited" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Number of squads</mat-label>
+          <input matInput type="number" min="1" step="1" formControlName="squadCount" placeholder="Optional" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Max per squad</mat-label>
+          <input matInput type="number" min="1" step="1" formControlName="squadCapacity" placeholder="Unlimited" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Min. round count</mat-label>
+          <input matInput type="number" min="0" step="10" formControlName="roundCount" placeholder="e.g. 160" />
+        </mat-form-field>
       </div>
     </section>
 

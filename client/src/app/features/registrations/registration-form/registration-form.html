@@ -50,6 +50,23 @@
       <input matInput formControlName="memberNumber" class="mac-tabular" />
     </mat-form-field>
 
+    @if (squadOptions().length > 0) {
+      <mat-form-field appearance="outline">
+        <mat-label>Squad (optional)</mat-label>
+        <mat-select formControlName="squad">
+          <mat-option [value]="null">No preference (assign later)</mat-option>
+          @for (sq of squadOptions(); track sq.squadNumber) {
+            <mat-option [value]="sq.squadNumber" [disabled]="sq.isFull">
+              {{ sq.label }}
+              @if (sq.capacity !== null) {
+                ({{ sq.members.length }}/{{ sq.capacity }}{{ sq.isFull ? ' — Full' : '' }})
+              }
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+
     <div class="registration-form__actions">
       <a mat-stroked-button [routerLink]="['/matches', g.id]">Cancel</a>
       <button mat-flat-button type="submit" [disabled]="form.invalid || saving()">

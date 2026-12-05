@@ -1,0 +1,86 @@
+.squad-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.squad-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.squad-card--mine {
+  border-color: var(--mac-green);
+}
+
+.squad-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--mac-bg-surface-secondary);
+  border-bottom: 1px solid var(--mac-divider);
+}
+
+.squad-card__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.squad-card__body {
+  padding: 10px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.squad-card__empty {
+  font-size: 0.82rem;
+  color: var(--mac-text-tertiary);
+  padding: 6px 0;
+}
+
+.squad-card__member {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.86rem;
+}
+
+.squad-card__name {
+  font-weight: 500;
+  color: var(--mac-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.squad-card__name:hover {
+  color: var(--mac-accent);
+}
+
+.squad-card__you {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--mac-green);
+  margin-left: 4px;
+}
+
+.squad-card__foot {
+  padding: 10px 16px 12px;
+  border-top: 1px solid var(--mac-divider);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.squad-card__full-note {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--mac-text-tertiary);
+  padding: 6px 0;
+}

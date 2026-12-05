@@ -14,7 +14,22 @@
         <div class="gathering-detail__badges">
           <span class="mac-pill mac-pill--accent mac-pill--capitalize">{{ g.eventType }}</span>
           <span class="mac-pill">{{ g.matchType }}</span>
-          <span class="mac-pill mac-pill--green mac-tabular">{{ g.price | currency }}</span>
+          @if (g.matchLevel) {
+            <span class="mac-pill mac-pill--purple">{{ g.matchLevel }}</span>
+          }
+          @if (registrationStatus(); as status) {
+            <span
+              class="mac-pill"
+              [class.mac-pill--green]="status.kind === 'open'"
+              [class.mac-pill--orange]="status.kind === 'upcoming' || status.kind === 'closing_soon'"
+              [class.mac-pill--red]="status.kind === 'closed' || status.kind === 'full'"
+            >
+              {{ status.label }}
+            </span>
+          }
+          <span class="mac-pill mac-pill--green mac-tabular">
+            {{ g.price > 0 ? (g.price | currency) : 'Free' }}
+          </span>
         </div>
 
         <h1>{{ g.description }}</h1>
@@ -26,8 +41,26 @@
           </div>
           <div class="gathering-detail__info-row mac-tabular">
             <mat-icon>calendar_today</mat-icon>
-            <span>{{ g.startDate | date: 'mediumDate' : dateTimezone }} &ndash; {{ g.endDate | date: 'mediumDate' : dateTimezone }}</span>
+            <span>
+              {{ g.startDate | date: 'mediumDate' : dateTimezone }}
+              @if (g.endDate !== g.startDate) {
+                &ndash; {{ g.endDate | date: 'mediumDate' : dateTimezone }}
+              }
+            </span>
           </div>
+          <div class="gathering-detail__info-row mac-tabular">
+            <mat-icon>schedule</mat-icon>
+            <span>
+              Registration: {{ g.openDate | date: 'mediumDate' : dateTimezone }} &ndash;
+              {{ g.closeDate | date: 'mediumDate' : dateTimezone }}
+            </span>
+          </div>
+          @if (g.roundCount) {
+            <div class="gathering-detail__info-row mac-tabular">
+              <mat-icon>adjust</mat-icon>
+              <span>~{{ g.roundCount }} rounds minimum</span>
+            </div>
+          }
           @if (clubId()) {
             <div class="gathering-detail__info-row">
               <mat-icon>groups</mat-icon>
@@ -35,6 +68,34 @@
             </div>
           }
         </div>
+
+        @if (capacitySummary(); as cap) {
+          <div class="gathering-detail__capacity">
+            <div class="gathering-detail__capacity-top mac-tabular">
+              <span>Capacity: {{ cap.filled }} / {{ cap.capacity }}</span>
+              <span
+                [class.gathering-detail__cap--low]="cap.isLow"
+                [class.gathering-detail__cap--full]="cap.isFull"
+              >
+                {{
+                  cap.isFull
+                    ? 'Full'
+                    : cap.remaining === 1
+                      ? '1 spot left'
+                      : cap.remaining + ' spots left'
+                }}
+              </span>
+            </div>
+            <div class="gathering-detail__bar" aria-hidden="true">
+              <div
+                class="gathering-detail__bar-fill"
+                [class.gathering-detail__bar-fill--low]="cap.isLow"
+                [class.gathering-detail__bar-fill--full]="cap.isFull"
+                [style.width.%]="cap.percent"
+              ></div>
+            </div>
+          </div>
+        }
       </div>
 
       <div class="gathering-detail__actions">
@@ -44,11 +105,16 @@
             Edit match
           </a>
         }
-        @if (auth.isAuthenticated() && !isAlreadyRegistered()) {
+        @if (canRegister()) {
           <a mat-flat-button [routerLink]="['/matches', g.id, 'register']">
             <mat-icon>how_to_reg</mat-icon>
             Register
           </a>
+        } @else if (auth.isAuthenticated() && !isAlreadyRegistered() && capacitySummary()?.isFull) {
+          <span class="mac-pill mac-pill--red gathering-detail__registered">
+            <mat-icon>block</mat-icon>
+            Event full
+          </span>
         }
         @if (isAlreadyRegistered()) {
           <span class="mac-pill mac-pill--green gathering-detail__registered">
@@ -64,6 +130,140 @@
     </div>
   </div>
 
+  @if (myRegistration(); as reg) {
+    <div class="mac-surface mac-surface--padded gathering-detail__my-reg">
+      <div class="gathering-detail__my-reg-head">
+        <div>
+          <h3>My Registration</h3>
+          @if (!editingRegistration()) {
+            <p class="gathering-detail__my-reg-meta mac-tabular">
+              {{ reg.division || 'No division' }} &middot; Class {{ reg.classification || 'U' }}
+              &middot; {{ reg.powerFactor || 'MINOR' }}
+              @if (reg.memberNumber) {
+                &middot; #{{ reg.memberNumber }}
+              }
+              @if (reg.squad) {
+                &middot; Squad {{ reg.squad }}
+              }
+            </p>
+          }
+        </div>
+
+        @if (!isPast() && !editingRegistration()) {
+          <div class="gathering-detail__actions">
+            @if (confirmingWithdraw()) {
+              <button
+                mat-stroked-button
+                color="warn"
+                type="button"
+                [disabled]="withdrawing()"
+                (click)="confirmWithdrawRegistration()"
+              >
+                {{ withdrawing() ? 'Withdrawing…' : 'Confirm withdraw' }}
+              </button>
+              <button mat-button type="button" (click)="confirmingWithdraw.set(false)">Keep</button>
+            } @else {
+              <button mat-stroked-button type="button" (click)="startEditRegistration()">
+                <mat-icon>tune</mat-icon>
+                Edit registration
+              </button>
+              <button
+                mat-button
+                color="warn"
+                type="button"
+                (click)="confirmingWithdraw.set(true)"
+              >
+                Withdraw
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      @if (registrationError()) {
+        <app-error-message [error]="registrationError()!"></app-error-message>
+      }
+
+      @if (editingRegistration()) {
+        <form
+          [formGroup]="editForm"
+          (ngSubmit)="saveRegistration()"
+          class="gathering-detail__edit-form"
+        >
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Division</mat-label>
+            @if ((matchType()?.divisions ?? []).length > 0) {
+              <mat-select formControlName="division">
+                @for (d of matchType()!.divisions; track d.name) {
+                  <mat-option [value]="d.name">{{ d.name }}</mat-option>
+                }
+              </mat-select>
+            } @else {
+              <input matInput formControlName="division" />
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Classification</mat-label>
+            @if ((matchType()?.classifications ?? []).length > 0) {
+              <mat-select formControlName="classification">
+                @for (c of matchType()!.classifications; track c.name) {
+                  <mat-option [value]="c.name">{{ c.name }}</mat-option>
+                }
+              </mat-select>
+            } @else {
+              <input matInput formControlName="classification" />
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Power factor</mat-label>
+            <mat-select formControlName="powerFactor">
+              <mat-option value="MAJOR">Major</mat-option>
+              <mat-option value="MINOR">Minor</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Member #</mat-label>
+            <input matInput formControlName="memberNumber" class="mac-tabular" />
+          </mat-form-field>
+
+          @if (squadOptions().length > 0) {
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Squad</mat-label>
+              <mat-select formControlName="squad">
+                <mat-option [value]="null">Unsquadded</mat-option>
+                @for (sq of squadOptions(); track sq.squadNumber) {
+                  <mat-option
+                    [value]="sq.squadNumber"
+                    [disabled]="sq.isFull && reg.squad !== sq.squadNumber"
+                  >
+                    {{ sq.label }}
+                    @if (sq.capacity !== null) {
+                      ({{ sq.members.length }}/{{ sq.capacity }}{{ sq.isFull ? ' Full' : '' }})
+                    }
+                  </mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          }
+
+          <div class="gathering-detail__edit-actions">
+            <button mat-button type="button" (click)="cancelEditRegistration()">Cancel</button>
+            <button
+              mat-flat-button
+              type="submit"
+              [disabled]="editForm.invalid || savingRegistration()"
+            >
+              {{ savingRegistration() ? 'Saving…' : 'Save changes' }}
+            </button>
+          </div>
+        </form>
+      }
+    </div>
+  }
+
   @if (g.waiver) {
     <div class="mac-surface mac-surface--padded gathering-detail__waiver">
       <div class="gathering-detail__waiver-header">
@@ -72,6 +272,26 @@
       </div>
       <p class="gathering-detail__waiver-text">{{ g.waiver }}</p>
     </div>
+  }
+
+  @if (hasSquads()) {
+    <div class="mac-section-header">
+      <div class="mac-section-title">
+        <h2>Squadding</h2>
+        <span class="mac-pill mac-tabular">{{ squadOptions().length }} squads</span>
+      </div>
+    </div>
+
+    <app-squad-board
+      [gathering]="g"
+      [registrations]="registrations()"
+      [shooterNames]="shooterNames()"
+      [currentUserId]="auth.currentUser()?.id ?? null"
+      [currentRegistration]="myRegistration()"
+      [savingSquad]="savingRegistration()"
+      [canChangeSquad]="!isPast()"
+      (selectSquad)="switchSquad($event)"
+    ></app-squad-board>
   }
 
   <div class="mac-section-header">
@@ -96,8 +316,18 @@
           <th mat-header-cell *matHeaderCellDef>Shooter</th>
           <td mat-cell *matCellDef="let r">
             <a class="gathering-detail__link" [routerLink]="['/shooters', relationId(r.user)]">
-              {{ relationId(r.user) }}
+              {{ shooterLabel(r.user) }}
             </a>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="squad">
+          <th mat-header-cell *matHeaderCellDef>Squad</th>
+          <td mat-cell *matCellDef="let r" class="mac-tabular">
+            @if (r.squad) {
+              <span class="mac-pill">Squad {{ r.squad }}</span>
+            } @else {
+              <span class="gathering-detail__unassigned">&mdash;</span>
+            }
           </td>
         </ng-container>
         <ng-container matColumnDef="division">
@@ -116,8 +346,8 @@
           <th mat-header-cell *matHeaderCellDef>Member #</th>
           <td mat-cell *matCellDef="let r" class="mac-tabular">{{ r.memberNumber }}</td>
         </ng-container>
-        <tr mat-header-row *matHeaderRowDef="registrationColumns"></tr>
-        <tr mat-row *matRowDef="let row; columns: registrationColumns"></tr>
+        <tr mat-header-row *matHeaderRowDef="registrationColumns()"></tr>
+        <tr mat-row *matRowDef="let row; columns: registrationColumns()"></tr>
       </table>
     </div>
   }
@@ -144,7 +374,7 @@
           <th mat-header-cell *matHeaderCellDef>Shooter</th>
           <td mat-cell *matCellDef="let s">
             <a class="gathering-detail__link" [routerLink]="['/shooters', relationId(s.user)]">
-              {{ relationId(s.user) }}
+              {{ shooterLabel(s.user) }}
             </a>
           </td>
         </ng-container>

@@ -1,0 +1,83 @@
+@if (groups().length > 0) {
+  <div class="squad-grid">
+    @for (group of groups(); track group.label) {
+      @let isMySquad =
+        currentRegistration() !== null &&
+        (currentRegistration()!.squad ?? null) === group.squadNumber;
+      <div class="mac-surface squad-card" [class.squad-card--mine]="isMySquad">
+        <div class="squad-card__head">
+          <div class="squad-card__title">
+            <h3>{{ group.label }}</h3>
+            @if (isMySquad && group.squadNumber !== null) {
+              <span class="mac-pill mac-pill--green">Your squad</span>
+            }
+          </div>
+
+          <span
+            class="mac-pill mac-tabular"
+            [class.mac-pill--red]="group.isFull"
+            [class.mac-pill--orange]="
+              !group.isFull && group.remaining !== null && group.remaining <= 2
+            "
+          >
+            @if (group.capacity !== null) {
+              {{ group.members.length }} / {{ group.capacity }}
+              @if (group.isFull) {
+                &middot; Full
+              }
+            } @else {
+              {{ group.members.length }}
+            }
+          </span>
+        </div>
+
+        <div class="squad-card__body">
+          @if (group.members.length === 0) {
+            <p class="squad-card__empty">Open squad — no shooters assigned yet.</p>
+          } @else {
+            @for (member of group.members; track member.id) {
+              <div class="squad-card__member">
+                <a [routerLink]="['/shooters', userIdOf(member)]" class="squad-card__name">
+                  {{ shooterLabel(member) }}
+                  @if (isCurrentUser(member)) {
+                    <span class="squad-card__you">(You)</span>
+                  }
+                </a>
+                @if (member.division) {
+                  <span class="mac-pill">{{ member.division }}</span>
+                }
+              </div>
+            }
+          }
+        </div>
+
+        @if (currentRegistration() && canChangeSquad() && group.squadNumber !== null) {
+          <div class="squad-card__foot">
+            @if (isMySquad) {
+              <button
+                mat-button
+                type="button"
+                [disabled]="savingSquad()"
+                (click)="selectSquad.emit(null)"
+              >
+                Leave squad
+              </button>
+            } @else if (group.isFull) {
+              <span class="squad-card__full-note">Squad full</span>
+            } @else {
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="savingSquad()"
+                (click)="selectSquad.emit(group.squadNumber)"
+              >
+                <mat-icon>group_add</mat-icon>
+                Join {{ group.label }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+}
