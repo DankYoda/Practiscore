@@ -20,6 +20,8 @@ import { GatheringService } from '../../gatherings/gathering.service';
 import { RegistrationService } from '../../registrations/registration.service';
 import { ShooterService } from '../../shooters/shooter.service';
 import { ScoreService } from '../score.service';
+import { ResultCard } from '../result-card/result-card';
+import { ShareableResultCardData } from '../result-card/result-card-export';
 import {
   buildLeaderboard,
   LeaderboardRow,
@@ -42,6 +44,7 @@ import {
     MatIconModule,
     ErrorMessage,
     LoadingSpinner,
+    ResultCard,
   ],
   templateUrl: './gathering-scores.html',
   styleUrl: './gathering-scores.css',
@@ -66,6 +69,7 @@ export class GatheringScores implements OnInit {
   protected readonly categoryFilter = signal<number | null>(null);
   protected readonly sortKey = signal<LeaderboardSortKey>('points');
   protected readonly sortDir = signal<SortDirection>('desc');
+  protected readonly sharedRow = signal<LeaderboardRow | null>(null);
 
   protected readonly columns = [
     'rank',
@@ -78,7 +82,34 @@ export class GatheringScores implements OnInit {
     'delta',
     'mike',
     'noShoot',
+    'share',
   ];
+
+  protected readonly sharedCardData = computed<ShareableResultCardData | null>(() => {
+    const r = this.sharedRow();
+    const g = this.gathering();
+    if (!r || !g) return null;
+    return {
+      shooterName: r.shooterName,
+      matchName: g.description,
+      matchType: g.matchType,
+      matchDate: g.startDate,
+      location: `${g.city}, ${g.state}`,
+      division: r.division,
+      classification: r.classification,
+      powerFactor: r.powerFactor,
+      rank: r.rank,
+      totalCompetitors: this.rows().length,
+      points: r.points,
+      percentOfLeader: r.percentOfLeader,
+      alphaPercent: r.alphaPercent,
+      alpha: r.score.alpha,
+      charlie: r.score.charlie,
+      delta: r.score.delta,
+      mike: r.score.mike,
+      noShoot: r.score.noShoot,
+    };
+  });
 
   protected readonly divisions = computed(() =>
     Array.from(
@@ -172,6 +203,10 @@ export class GatheringScores implements OnInit {
       this.sortKey.set(key);
       this.sortDir.set(key === 'shooter' || key === 'penalties' ? 'asc' : 'desc');
     }
+  }
+
+  protected toggleShare(row: LeaderboardRow): void {
+    this.sharedRow.update((curr) => (curr?.userId === row.userId ? null : row));
   }
 
   protected clearFilters(): void {

@@ -137,3 +137,8 @@
   font-size: 0.76rem;
   color: var(--mac-text-secondary);
 }
+
+.lb__share-card {
+  max-width: 640px;
+  margin-bottom: 18px;
+}

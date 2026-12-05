@@ -119,6 +119,12 @@
       }
     </div>
 
+    @if (sharedCardData(); as card) {
+      <div class="lb__share-card">
+        <app-result-card [data]="card" (dismiss)="sharedRow.set(null)"></app-result-card>
+      </div>
+    }
+
     @if (rows().length === 0) {
       <div class="mac-empty-state">
         <div class="mac-empty-state__icon">
@@ -247,6 +253,19 @@
               <span class="mac-score-badge" [class.mac-score-badge--penalty]="r.score.noShoot > 0">
                 {{ r.score.noShoot }}
               </span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="share">
+            <th mat-header-cell *matHeaderCellDef>Card</th>
+            <td mat-cell *matCellDef="let r">
+              <button
+                mat-icon-button
+                type="button"
+                [attr.aria-label]="'Share result card for ' + r.shooterName"
+                (click)="toggleShare(r)"
+              >
+                <mat-icon>share</mat-icon>
+              </button>
             </td>
           </ng-container>
           <tr mat-header-row *matHeaderRowDef="columns"></tr>

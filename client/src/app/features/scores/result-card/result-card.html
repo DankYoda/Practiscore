@@ -1,0 +1,93 @@
+@if (data(); as d) {
+  <div class="rc">
+    <div class="rc__card">
+      <div class="rc__top">
+        <div class="rc__meta">
+          @if (d.matchType) {
+            <span class="rc__eyebrow">{{ d.matchType }}</span>
+          }
+          @if (d.matchDate) {
+            <span class="rc__date mac-tabular">{{ d.matchDate | date: 'mediumDate' : dateTimezone }}</span>
+          }
+          @if (d.location) {
+            <span class="rc__date">&middot; {{ d.location }}</span>
+          }
+        </div>
+        @if (dismissible()) {
+          <button
+            mat-icon-button
+            type="button"
+            class="rc__close"
+            aria-label="Close shareable card"
+            (click)="dismiss.emit()"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </div>
+
+      <h3 class="rc__title">{{ d.matchName }}</h3>
+
+      <div class="rc__shooter-row">
+        <span class="rc__shooter">{{ d.shooterName }}</span>
+        @if (d.division) {
+          <span class="rc__chip">{{ d.division }}</span>
+        }
+        @if (d.classification) {
+          <span class="rc__chip rc__chip--accent">Class {{ d.classification }}</span>
+        }
+        @if (d.powerFactor) {
+          <span class="rc__chip">{{ d.powerFactor === 'MAJOR' ? 'Major' : 'Minor' }}</span>
+        }
+      </div>
+
+      <div class="rc__stats">
+        @if (d.rank && d.totalCompetitors) {
+          <div class="rc__stat">
+            <span class="rc__stat-label">Finish</span>
+            <span class="rc__stat-value mac-tabular">#{{ d.rank }} / {{ d.totalCompetitors }}</span>
+          </div>
+        }
+        <div class="rc__stat">
+          <span class="rc__stat-label">Points</span>
+          <span class="rc__stat-value mac-tabular">
+            {{ d.points }}
+            @if (d.percentOfLeader !== null && d.percentOfLeader !== undefined) {
+              <small>{{ d.percentOfLeader | number: '1.1-1' }}%</small>
+            }
+          </span>
+        </div>
+        <div class="rc__stat">
+          <span class="rc__stat-label">Alpha %</span>
+          <span class="rc__stat-value mac-tabular">{{ d.alphaPercent | number: '1.1-1' }}%</span>
+        </div>
+      </div>
+
+      <div class="rc__bar" aria-label="Hit distribution">
+        <span class="rc__seg rc__seg--a" [style.width.%]="hitPercents().alpha"></span>
+        <span class="rc__seg rc__seg--c" [style.width.%]="hitPercents().charlie"></span>
+        <span class="rc__seg rc__seg--d" [style.width.%]="hitPercents().delta"></span>
+        <span class="rc__seg rc__seg--m" [style.width.%]="hitPercents().mike"></span>
+      </div>
+
+      <div class="rc__hits mac-tabular">
+        <span>A {{ d.alpha }}</span>
+        <span>C {{ d.charlie }}</span>
+        <span>D {{ d.delta }}</span>
+        <span>M {{ d.mike }}</span>
+        <span>NS {{ d.noShoot }}</span>
+      </div>
+    </div>
+
+    <div class="rc__actions">
+      <button mat-stroked-button type="button" (click)="copySummary()">
+        <mat-icon>content_copy</mat-icon>
+        Copy summary
+      </button>
+      <button mat-flat-button type="button" (click)="downloadPng()">
+        <mat-icon>download</mat-icon>
+        Download PNG
+      </button>
+    </div>
+  </div>
+}

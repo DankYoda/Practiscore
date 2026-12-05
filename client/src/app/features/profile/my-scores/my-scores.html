@@ -8,41 +8,155 @@
       <mat-icon>scoreboard</mat-icon>
     </div>
     <p class="mac-empty-state__title">No scores yet</p>
-    <p class="mac-empty-state__body">Register for a match to start tracking your scores.</p>
+    <p class="mac-empty-state__body">Register for a match to start tracking your stats and scores.</p>
     <a mat-stroked-button routerLink="/matches">Browse matches</a>
   </div>
 } @else {
-  <div class="mac-surface my-scores__list">
-    @for (row of rows(); track row.gatheringId) {
-      <div class="my-scores__row">
-        <a class="my-scores__match" [routerLink]="['/matches', row.gatheringId]">
-          Match #{{ row.gatheringId }}
-        </a>
+  <div class="ms">
+    @if (stats(); as st) {
+      @if (st.matchesScored > 0) {
+        <div class="ms__kpis">
+          <div class="mac-surface ms__kpi">
+            <span class="ms__kpi-label">Matches Scored</span>
+            <span class="ms__kpi-val mac-tabular">{{ st.matchesScored }}</span>
+            <span class="ms__kpi-sub mac-tabular">{{ st.totalShots }} total shots</span>
+          </div>
 
-        <div class="my-scores__hits">
-          @if (row.scores.length === 0) {
-            <span class="my-scores__none">No score submitted yet</span>
-          } @else {
-            @for (s of row.scores; track s.id) {
-              <div class="my-scores__badge-group">
-                <span class="mac-score-badge mac-score-badge--alpha">A {{ s.alpha }}</span>
-                <span class="mac-score-badge mac-score-badge--charlie">C {{ s.charlie }}</span>
-                <span class="mac-score-badge mac-score-badge--delta">D {{ s.delta }}</span>
-                <span class="mac-score-badge" [class.mac-score-badge--penalty]="s.mike > 0">
-                  M {{ s.mike }}
-                </span>
-                <span class="mac-score-badge" [class.mac-score-badge--penalty]="s.noShoot > 0">
-                  NS {{ s.noShoot }}
-                </span>
-              </div>
-            }
-          }
+          <div class="mac-surface ms__kpi">
+            <span class="ms__kpi-label">Overall Alpha %</span>
+            <span class="ms__kpi-val mac-tabular">{{ st.overallAlphaPercent | number: '1.1-1' }}%</span>
+            <span class="ms__kpi-sub mac-tabular">Best: {{ st.bestAlphaPercent | number: '1.1-1' }}%</span>
+          </div>
+
+          <div class="mac-surface ms__kpi">
+            <span class="ms__kpi-label">Best Finish</span>
+            <span class="ms__kpi-val mac-tabular">
+              @if (st.bestFinish; as bf) {
+                #{{ bf.rank }} / {{ bf.total }}
+              } @else {
+                —
+              }
+            </span>
+            <span class="ms__kpi-sub">
+              {{ st.bestFinish?.matchName || 'Overall leaderboard' }}
+            </span>
+          </div>
+
+          <div class="mac-surface ms__kpi">
+            <span class="ms__kpi-label">Penalties / Match</span>
+            <span class="ms__kpi-val mac-tabular">{{ st.avgPenaltiesPerMatch | number: '1.1-1' }}</span>
+            <span class="ms__kpi-sub mac-tabular">
+              {{ st.hitBreakdown.mike }} M &middot; {{ st.hitBreakdown.noShoot }} NS total
+            </span>
+          </div>
         </div>
 
-        <a mat-stroked-button [routerLink]="['/matches', row.gatheringId, 'score']">
-          {{ row.scores.length === 0 ? 'Add score' : 'Edit score' }}
-        </a>
-      </div>
+        <div class="ms__analytics-grid">
+          <section class="mac-surface mac-surface--padded ms__panel">
+            <h3 class="ms__panel-title">Hit Distribution</h3>
+            <div class="ms__bar" aria-label="Career hit distribution">
+              <span class="ms__seg ms__seg--a" [style.width.%]="st.overallAlphaPercent"></span>
+              <span class="ms__seg ms__seg--c" [style.width.%]="st.charliePercent"></span>
+              <span class="ms__seg ms__seg--d" [style.width.%]="st.deltaPercent"></span>
+              <span class="ms__seg ms__seg--m" [style.width.%]="st.mikePercent"></span>
+            </div>
+            <div class="ms__legend mac-tabular">
+              <span><i class="ms__dot ms__seg--a"></i>A {{ st.overallAlphaPercent | number: '1.1-1' }}% ({{ st.hitBreakdown.alpha }})</span>
+              <span><i class="ms__dot ms__seg--c"></i>C {{ st.charliePercent | number: '1.1-1' }}% ({{ st.hitBreakdown.charlie }})</span>
+              <span><i class="ms__dot ms__seg--d"></i>D {{ st.deltaPercent | number: '1.1-1' }}% ({{ st.hitBreakdown.delta }})</span>
+              <span><i class="ms__dot ms__seg--m"></i>M {{ st.mikePercent | number: '1.1-1' }}% ({{ st.hitBreakdown.mike }})</span>
+            </div>
+          </section>
+
+          @if (st.trend.length > 0) {
+            <section class="mac-surface mac-surface--padded ms__panel">
+              <h3 class="ms__panel-title">Alpha % by Match</h3>
+              <div class="ms__trend">
+                @for (pt of st.trend; track pt.gatheringId) {
+                  <div class="ms__trend-row">
+                    <span class="ms__trend-label">{{ pt.label }}</span>
+                    <div class="ms__trend-track">
+                      <span class="ms__trend-fill" [style.width.%]="pt.alphaPercent"></span>
+                    </div>
+                    <span class="ms__trend-val mac-tabular">{{ pt.alphaPercent | number: '1.1-1' }}%</span>
+                  </div>
+                }
+              </div>
+            </section>
+          }
+        </div>
+      }
     }
+
+    @if (sharedCardData(); as card) {
+      <section class="ms__share-wrap">
+        <app-result-card [data]="card" (dismiss)="sharedGatheringId.set(null)"></app-result-card>
+      </section>
+    }
+
+    <div class="mac-surface ms__list">
+      @for (row of rows(); track row.gatheringId) {
+        <div class="ms__row">
+          <div class="ms__main">
+            <div class="ms__badges">
+              @if (row.gathering?.matchType; as mt) {
+                <span class="mac-pill">{{ mt }}</span>
+              }
+              @if (row.registration?.division; as div) {
+                <span class="mac-pill">{{ div }}</span>
+              }
+              @if (row.rank && row.totalCompetitors) {
+                <span class="mac-pill mac-pill--accent mac-tabular">
+                  #{{ row.rank }} / {{ row.totalCompetitors }}
+                </span>
+              }
+              @if (row.scores.length > 0) {
+                <span class="mac-pill mac-pill--green mac-tabular">
+                  {{ row.alphaPercent | number: '1.1-1' }}% A &middot; {{ row.points }} pts
+                </span>
+              }
+            </div>
+            <a class="ms__match" [routerLink]="['/matches', row.gatheringId]">
+              {{ row.gathering?.description || ('Match #' + row.gatheringId) }}
+            </a>
+            @if (row.gathering; as g) {
+              <span class="ms__meta mac-tabular">
+                {{ g.startDate | date: 'mediumDate' : dateTimezone }} &middot; {{ g.city }}, {{ g.state }}
+              </span>
+            }
+          </div>
+
+          <div class="ms__right">
+            @if (row.scores.length === 0) {
+              <span class="ms__none">No score submitted yet</span>
+            } @else {
+              <div class="ms__badge-group">
+                <span class="mac-score-badge mac-score-badge--alpha">A {{ row.alpha }}</span>
+                <span class="mac-score-badge mac-score-badge--charlie">C {{ row.charlie }}</span>
+                <span class="mac-score-badge mac-score-badge--delta">D {{ row.delta }}</span>
+                <span class="mac-score-badge" [class.mac-score-badge--penalty]="row.mike > 0">
+                  M {{ row.mike }}
+                </span>
+                <span class="mac-score-badge" [class.mac-score-badge--penalty]="row.noShoot > 0">
+                  NS {{ row.noShoot }}
+                </span>
+              </div>
+              <button
+                mat-stroked-button
+                type="button"
+                (click)="toggleShare(row.gatheringId)"
+              >
+                <mat-icon>share</mat-icon>
+                {{ sharedGatheringId() === row.gatheringId ? 'Hide card' : 'Share card' }}
+              </button>
+            }
+
+            <a mat-stroked-button [routerLink]="['/matches', row.gatheringId, 'score']">
+              {{ row.scores.length === 0 ? 'Add score' : 'Edit score' }}
+            </a>
+          </div>
+        </div>
+      }
+    </div>
   </div>
 }
