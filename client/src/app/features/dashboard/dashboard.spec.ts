@@ -111,6 +111,7 @@ describe('Dashboard', () => {
           useValue: {
             currentUser: signal(TEST_USER).asReadonly(),
             managedClubId: signal(null).asReadonly(),
+            followedClubIds: signal(new Set(['club-1'])).asReadonly(),
             resendVerificationEmail,
           },
         },

@@ -78,3 +78,16 @@
   transform: translateX(3px);
   color: var(--mac-accent);
 }
+
+.club-card__follow {
+  flex-shrink: 0;
+  height: 32px !important;
+  padding: 0 12px !important;
+  font-size: 0.8rem !important;
+}
+
+.club-card__follow--active {
+  background: var(--mac-green-soft) !important;
+  border-color: var(--mac-green) !important;
+  color: var(--mac-green) !important;
+}

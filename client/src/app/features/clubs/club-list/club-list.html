@@ -3,27 +3,71 @@
     <h1>Clubs</h1>
     @if (!loading() && !error()) {
       <p class="mac-page-subtitle mac-tabular">
-        {{ clubs().length }} {{ clubs().length === 1 ? 'registered club' : 'registered clubs' }}
+        {{ visibleClubs().length }} {{ visibleClubs().length === 1 ? 'club' : 'clubs' }}
+        @if (followingOnly()) {
+          followed
+        } @else {
+          registered
+        }
       </p>
     }
   </div>
+
+  @if (auth.isAuthenticated()) {
+    <div class="mac-segmented" role="group" aria-label="Club filter">
+      <button
+        type="button"
+        class="mac-segmented__btn"
+        [class.mac-segmented__btn--active]="!followingOnly()"
+        [attr.aria-pressed]="!followingOnly()"
+        (click)="followingOnly.set(false)"
+      >
+        <span>All clubs</span>
+        <span class="mac-segmented__count mac-tabular">{{ clubs().length }}</span>
+      </button>
+      <button
+        type="button"
+        class="mac-segmented__btn"
+        [class.mac-segmented__btn--active]="followingOnly()"
+        [attr.aria-pressed]="followingOnly()"
+        (click)="followingOnly.set(true)"
+      >
+        <span>Following</span>
+        <span class="mac-segmented__count mac-tabular">{{ followedCount() }}</span>
+      </button>
+    </div>
+  }
 </div>
 
 @if (loading()) {
   <app-loading-spinner></app-loading-spinner>
 } @else if (error()) {
   <app-error-message [error]="error()!"></app-error-message>
-} @else if (clubs().length === 0) {
+} @else if (visibleClubs().length === 0) {
   <div class="mac-empty-state">
     <div class="mac-empty-state__icon">
-      <mat-icon>groups</mat-icon>
+      <mat-icon>{{ followingOnly() ? 'bookmark_border' : 'groups' }}</mat-icon>
     </div>
-    <p class="mac-empty-state__title">No clubs yet</p>
-    <p class="mac-empty-state__body">Shooting clubs hosting matches will appear here.</p>
+    <p class="mac-empty-state__title">
+      {{ followingOnly() ? 'No followed clubs yet' : 'No clubs yet' }}
+    </p>
+    <p class="mac-empty-state__body">
+      {{
+        followingOnly()
+          ? 'Follow local clubs to see their newly posted matches and classes on your dashboard.'
+          : 'Shooting clubs hosting matches will appear here.'
+      }}
+    </p>
+    @if (followingOnly()) {
+      <button mat-stroked-button type="button" (click)="followingOnly.set(false)">
+        Browse all clubs
+      </button>
+    }
   </div>
 } @else {
   <div class="club-grid">
-    @for (club of clubs(); track club.id) {
+    @for (club of visibleClubs(); track club.id) {
+      @let following = auth.followsClub(club.id);
       <a [routerLink]="[club.id]" class="club-card-link">
         <mat-card class="club-card" appearance="outlined">
           <div class="club-card__body">
@@ -37,7 +81,21 @@
                 <span>{{ club.address }}</span>
               </p>
             </div>
-            <mat-icon class="club-card__chevron">chevron_right</mat-icon>
+            @if (auth.isAuthenticated()) {
+              <button
+                mat-stroked-button
+                type="button"
+                class="club-card__follow"
+                [class.club-card__follow--active]="following"
+                [disabled]="busyClubId() === club.id"
+                (click)="toggleFollow(club, $event)"
+              >
+                <mat-icon>{{ following ? 'check' : 'add' }}</mat-icon>
+                {{ following ? 'Following' : 'Follow' }}
+              </button>
+            } @else {
+              <mat-icon class="club-card__chevron">chevron_right</mat-icon>
+            }
           </div>
         </mat-card>
       </a>

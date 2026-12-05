@@ -17,6 +17,7 @@ export interface User {
   bio: string;
   homeClub: Iri | Club | null;
   managedClub: Iri | Club | null;
+  followedClubs?: Array<Iri | Club>;
   roles: string[];
 }
 

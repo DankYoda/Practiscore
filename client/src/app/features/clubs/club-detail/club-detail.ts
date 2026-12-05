@@ -41,6 +41,7 @@ export class ClubDetail implements OnInit {
   protected readonly gatherings = signal<Gathering[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal<ApiError | null>(null);
+  protected readonly togglingFollow = signal(false);
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id')!;
@@ -56,6 +57,24 @@ export class ClubDetail implements OnInit {
       error: (err) => {
         this.error.set(toApiError(err));
         this.loading.set(false);
+      },
+    });
+  }
+
+  protected toggleFollow(): void {
+    const club = this.club();
+    if (!club || this.togglingFollow()) {
+      return;
+    }
+    this.togglingFollow.set(true);
+    const req = this.auth.followsClub(club.id)
+      ? this.auth.unfollowClub(club.id)
+      : this.auth.followClub(club);
+    req.subscribe({
+      next: () => this.togglingFollow.set(false),
+      error: (err) => {
+        this.error.set(toApiError(err));
+        this.togglingFollow.set(false);
       },
     });
   }

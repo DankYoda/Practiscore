@@ -153,6 +153,7 @@ describe('dashboard helpers', () => {
       CLUBS,
       'club-1',
       today,
+      new Set(['club-2']),
     );
 
     expect(summary.upcomingRegistered.map((i) => i.gathering.id)).toEqual(['g-mine']);
@@ -161,6 +162,12 @@ describe('dashboard helpers', () => {
 
     expect(summary.pastRegistered.map((i) => i.gathering.id)).toEqual(['g-past']);
     expect(summary.homeClub?.name).toBe('Austin Practical Shooters');
+    expect(summary.followedClubs.map((c) => c.id)).toEqual(['club-1', 'club-2']);
+    expect(summary.followedClubsUpcoming.map((i) => i.gathering.id)).toEqual([
+      'g-home-open',
+      'g-mine',
+      'g-other-open',
+    ]);
     expect(summary.homeClubUpcoming.map((i) => ({ id: i.gathering.id, reg: i.isRegistered }))).toEqual(
       [
         { id: 'g-home-open', reg: false },

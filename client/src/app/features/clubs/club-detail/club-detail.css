@@ -59,6 +59,19 @@
   opacity: 0.7;
 }
 
+.club-detail__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.club-detail__following {
+  background: var(--mac-green-soft) !important;
+  border-color: var(--mac-green) !important;
+  color: var(--mac-green) !important;
+}
+
 .club-detail__list {
   overflow: hidden;
 }

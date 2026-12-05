@@ -196,32 +196,40 @@
     <section>
       <div class="mac-section-header">
         <div class="mac-section-title">
-          <h2>Home Club</h2>
-          @if (summary().homeClub) {
-            <span class="mac-pill mac-tabular">{{ summary().homeClubUpcoming.length }}</span>
-          }
+          <h2>Followed Clubs Feed</h2>
+          <span class="mac-pill mac-tabular">{{ summary().followedClubsUpcoming.length }}</span>
         </div>
-        @if (summary().homeClub; as club) {
-          <a [routerLink]="['/clubs', club.id]" class="dash__section-link">View club</a>
-        }
+        <a routerLink="/clubs" class="dash__section-link">Manage clubs</a>
       </div>
 
-      @if (summary().homeClub; as club) {
-        @if (summary().homeClubUpcoming.length === 0) {
+      @if (summary().followedClubs.length > 0) {
+        <div class="dash__club-chips">
+          @for (club of summary().followedClubs; track club.id) {
+            <a [routerLink]="['/clubs', club.id]" class="mac-pill dash__club-chip">
+              <mat-icon>groups</mat-icon>
+              {{ club.name }}
+            </a>
+          }
+        </div>
+
+        @if (summary().followedClubsUpcoming.length === 0) {
           <div class="mac-surface mac-surface--padded dash__muted">
-            <strong>{{ club.name }}</strong> hasn't posted any upcoming events yet.
+            Your followed clubs haven't posted any upcoming events yet.
           </div>
         } @else {
           <div class="mac-surface dash__list">
-            @for (item of summary().homeClubUpcoming; track item.gathering.id) {
+            @for (item of summary().followedClubsUpcoming.slice(0, 6); track item.gathering.id) {
               <div class="dash__compact-row">
                 <div class="dash__compact-main">
                   <a [routerLink]="['/matches', item.gathering.id]" class="dash__item-title">
                     {{ item.gathering.description }}
                   </a>
                   <span class="dash__meta mac-tabular">
-                    {{ item.gathering.startDate | date: 'mediumDate' : dateTimezone }} &middot;
-                    {{ item.gathering.eventType }} &middot; {{ item.gathering.matchType }}
+                    {{ item.gathering.startDate | date: 'mediumDate' : dateTimezone }}
+                    @if (item.clubName) {
+                      &middot; {{ item.clubName }}
+                    }
+                    &middot; {{ item.gathering.eventType }}
                   </span>
                 </div>
                 <div class="dash__compact-right">
@@ -235,7 +243,9 @@
                     <span
                       class="mac-pill"
                       [class.mac-pill--orange]="item.status.kind === 'upcoming'"
-                      [class.mac-pill--red]="item.status.kind === 'closed' || item.status.kind === 'full'"
+                      [class.mac-pill--red]="
+                        item.status.kind === 'closed' || item.status.kind === 'full'
+                      "
                     >
                       {{ item.status.label }}
                     </span>
@@ -247,7 +257,7 @@
         }
       } @else {
         <div class="mac-surface mac-surface--padded dash__muted">
-          <p>No home club selected yet.</p>
+          <p>Follow local clubs to see their newly posted matches and classes here.</p>
           <a mat-stroked-button routerLink="/clubs" class="dash__inline-cta">Explore clubs</a>
         </div>
       }

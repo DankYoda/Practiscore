@@ -30,6 +30,8 @@ export interface DashboardSummary {
   upcomingRegistered: RegisteredGatheringItem[];
   pastRegistered: RegisteredGatheringItem[];
   homeClub: Club | null;
+  followedClubs: Club[];
+  followedClubsUpcoming: DiscoverableGatheringItem[];
   homeClubUpcoming: DiscoverableGatheringItem[];
   openToJoin: DiscoverableGatheringItem[];
   nextEventCountdown: string | null;
@@ -75,6 +77,7 @@ export function buildDashboardSummary(
   clubs: readonly Club[],
   homeClubId: string | null,
   todayDay: string,
+  followedClubIds: ReadonlySet<string> = new Set(),
 ): DashboardSummary {
   const clubById = new Map<string, Club>();
   for (const club of clubs) {
@@ -126,6 +129,16 @@ export function buildDashboardSummary(
 
   const homeClub = homeClubId ? (clubById.get(homeClubId) ?? null) : null;
 
+  const feedClubIds = new Set<string>(followedClubIds);
+  if (homeClubId) {
+    feedClubIds.add(homeClubId);
+  }
+
+  const followedClubs: Club[] = Array.from(feedClubIds)
+    .map((id) => clubById.get(id))
+    .filter((club): club is Club => Boolean(club))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
   const homeClubUpcoming: DiscoverableGatheringItem[] = homeClubId
     ? gatherings
         .filter((g) => relationId(g.club) === homeClubId && !isPastGathering(g, todayDay))
@@ -133,6 +146,22 @@ export function buildDashboardSummary(
         .map((gathering) => ({
           gathering,
           clubName: homeClub?.name ?? null,
+          isRegistered: registeredGatheringIds.has(gathering.id),
+          status: getRegistrationStatus(gathering, todayDay),
+          countdown: formatCountdown(gathering, todayDay),
+        }))
+    : [];
+
+  const followedClubsUpcoming: DiscoverableGatheringItem[] = feedClubIds.size
+    ? gatherings
+        .filter((g) => {
+          const cid = relationId(g.club);
+          return Boolean(cid && feedClubIds.has(cid)) && !isPastGathering(g, todayDay);
+        })
+        .sort((a, b) => a.startDate.localeCompare(b.startDate))
+        .map((gathering) => ({
+          gathering,
+          clubName: clubNameFor(gathering),
           isRegistered: registeredGatheringIds.has(gathering.id),
           status: getRegistrationStatus(gathering, todayDay),
           countdown: formatCountdown(gathering, todayDay),
@@ -159,6 +188,8 @@ export function buildDashboardSummary(
     upcomingRegistered,
     pastRegistered,
     homeClub,
+    followedClubs,
+    followedClubsUpcoming,
     homeClubUpcoming,
     openToJoin,
     nextEventCountdown: upcomingRegistered[0]?.countdown ?? null,

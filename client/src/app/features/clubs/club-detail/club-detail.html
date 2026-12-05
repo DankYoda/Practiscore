@@ -30,12 +30,27 @@
         </div>
       </div>
 
-      @if (auth.managesClub(c.id)) {
-        <a mat-stroked-button [routerLink]="['/clubs', c.id, 'edit']">
-          <mat-icon>edit</mat-icon>
-          Edit club
-        </a>
-      }
+      <div class="club-detail__actions">
+        @if (auth.isAuthenticated()) {
+          @let following = auth.followsClub(c.id);
+          <button
+            mat-stroked-button
+            type="button"
+            [class.club-detail__following]="following"
+            [disabled]="togglingFollow()"
+            (click)="toggleFollow()"
+          >
+            <mat-icon>{{ following ? 'notifications_active' : 'bookmark_add' }}</mat-icon>
+            {{ following ? 'Following' : 'Follow club' }}
+          </button>
+        }
+        @if (auth.managesClub(c.id)) {
+          <a mat-stroked-button [routerLink]="['/clubs', c.id, 'edit']">
+            <mat-icon>edit</mat-icon>
+            Edit club
+          </a>
+        }
+      </div>
     </div>
   </div>
 

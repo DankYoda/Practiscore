@@ -74,6 +74,7 @@ export class Dashboard implements OnInit {
       this.clubs(),
       this.homeClubId(),
       this.todayDay,
+      this.auth.followedClubIds(),
     ),
   );
 

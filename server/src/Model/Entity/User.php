@@ -287,6 +287,13 @@ class User implements UserInterface, PasswordUpgraderInterface, PasswordAuthenti
 	#[Groups(['user:default:read'])]
 	private Collection $scores;
 
+	#[ORM\ManyToMany(targetEntity: Club::class)]
+	#[ORM\JoinTable(name: 'club_follow')]
+	#[ORM\JoinColumn(name: 'id_user', referencedColumnName: 'id', onDelete: 'CASCADE')]
+	#[ORM\InverseJoinColumn(name: 'id_club', referencedColumnName: 'id', onDelete: 'CASCADE')]
+	#[Groups(['user:default:read'])]
+	private Collection $followedClubs;
+
     public function __construct(
         string $username,
         string $email,
@@ -299,6 +306,7 @@ class User implements UserInterface, PasswordUpgraderInterface, PasswordAuthenti
         if ($passwordChanged) $this->setPasswordChanged($passwordChanged);
 		$this->registrations = new ArrayCollection();
 		$this->scores = new ArrayCollection();
+		$this->followedClubs = new ArrayCollection();
     }
     public function upgradePassword(PasswordAuthenticatedUserInterface $user, string $newHashedPassword): void
     {
@@ -509,5 +517,23 @@ class User implements UserInterface, PasswordUpgraderInterface, PasswordAuthenti
 	public function getScores(): Collection
 	{
 		return $this->scores;
+	}
+
+	/** @return Collection<int, Club> */
+	public function getFollowedClubs(): Collection
+	{
+		return $this->followedClubs;
+	}
+
+	public function followClub(Club $club): void
+	{
+		if (!$this->followedClubs->contains($club)) {
+			$this->followedClubs->add($club);
+		}
+	}
+
+	public function unfollowClub(Club $club): void
+	{
+		$this->followedClubs->removeElement($club);
 	}
 }

@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, catchError, of, switchMap, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { Club } from '../../models/club';
 import { User, UserRegistrationInput } from '../../models/user';
 import { jsonLdHeaders, jsonLdWriteHeaders } from '../api/api-headers';
 import { relationId } from '../api/json-ld';
@@ -19,9 +20,50 @@ export class AuthService {
   readonly isAuthenticated = computed(() => this.currentUserSignal() !== null);
   readonly isAdmin = computed(() => this.currentUserSignal()?.roles.includes('ROLE_ADMIN') ?? false);
   readonly managedClubId = computed(() => relationId(this.currentUserSignal()?.managedClub ?? null));
+  readonly followedClubIds = computed<Set<string>>(() => {
+    const clubs = this.currentUserSignal()?.followedClubs ?? [];
+    const ids = new Set<string>();
+    for (const entry of clubs) {
+      const id = relationId(entry);
+      if (id) ids.add(id);
+    }
+    return ids;
+  });
 
   managesClub(clubId: string | null | undefined): boolean {
     return !!clubId && this.managedClubId() === clubId;
+  }
+
+  followsClub(clubId: string | null | undefined): boolean {
+    return !!clubId && this.followedClubIds().has(clubId);
+  }
+
+  followClub(club: Club): Observable<void> {
+    return this.http.post<void>(`${this.base}/club/${club.id}/follow`, null).pipe(
+      tap(() => {
+        this.currentUserSignal.update((user) => {
+          if (!user) return user;
+          const existing = user.followedClubs ?? [];
+          if (existing.some((c) => relationId(c) === club.id)) return user;
+          return { ...user, followedClubs: [...existing, club] };
+        });
+      }),
+    );
+  }
+
+  unfollowClub(clubId: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/club/${clubId}/follow`).pipe(
+      tap(() => {
+        this.currentUserSignal.update((user) => {
+          if (!user) return user;
+          const existing = user.followedClubs ?? [];
+          return {
+            ...user,
+            followedClubs: existing.filter((c) => relationId(c) !== clubId),
+          };
+        });
+      }),
+    );
   }
 
   login(username: string, password: string): Observable<User | null> {
