@@ -1,0 +1,71 @@
+.ss__subtitle {
+  font-size: 0.84rem;
+  color: var(--mac-text-secondary);
+  margin: -6px 0 12px;
+}
+
+.ss__filters {
+  margin-bottom: 14px;
+}
+
+.ss__select {
+  flex: 0 1 190px;
+  min-width: 155px;
+}
+
+.ss__select--sm {
+  flex: 0 1 155px;
+  min-width: 135px;
+}
+
+.ss__empty {
+  font-size: 0.86rem;
+  color: var(--mac-text-secondary);
+}
+
+.ss__rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--mac-bg-control);
+  color: var(--mac-text-secondary);
+}
+
+.ss__rank--1 {
+  background: var(--mac-orange-soft);
+  color: var(--mac-orange);
+}
+
+.ss__rank--2 {
+  background: var(--mac-accent-soft);
+  color: var(--mac-accent);
+}
+
+.ss__rank--3 {
+  background: var(--mac-purple-soft);
+  color: var(--mac-purple);
+}
+
+.ss__shooter {
+  font-weight: 600;
+}
+
+.ss__muted {
+  color: var(--mac-text-tertiary);
+}
+
+.ss__pts {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.ss__pct {
+  font-size: 0.76rem;
+  color: var(--mac-text-secondary);
+}

@@ -6,7 +6,13 @@ import { of } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Club } from '../../../models/club';
 import { Gathering } from '../../../models/gathering';
+import { Registration } from '../../../models/registration';
+import { Score } from '../../../models/score';
+import { UserPublicProfile } from '../../../models/user';
 import { GatheringService } from '../../gatherings/gathering.service';
+import { RegistrationService } from '../../registrations/registration.service';
+import { ScoreService } from '../../scores/score.service';
+import { ShooterService } from '../../shooters/shooter.service';
 import { ClubService } from '../club.service';
 import { ClubDetail } from './club-detail';
 
@@ -62,6 +68,44 @@ const GATHERINGS: Gathering[] = [
   },
 ];
 
+const SHOOTERS: UserPublicProfile[] = [
+  {
+    id: 'u-1',
+    firstName: 'Alex',
+    lastName: 'Miller',
+    username: 'alex_miller',
+    titles: '',
+    guns: '',
+    optics: '',
+    ammo: '',
+    instagramHandle: '',
+    bio: '',
+    homeClub: null,
+  },
+];
+
+const PAST_REG: Registration = {
+  id: 'r-1',
+  division: 'Carry Optics',
+  classification: 'A',
+  powerFactor: 'MINOR',
+  memberNumber: 'A128490',
+  category: 0,
+  user: '/user/u-1',
+  gathering: '/club/club-1/gathering/g-past',
+};
+
+const PAST_SCORE: Score = {
+  id: 's-1',
+  alpha: 90,
+  charlie: 10,
+  delta: 0,
+  mike: 0,
+  noShoot: 0,
+  user: '/user/u-1',
+  gathering: '/club/club-1/gathering/g-past',
+};
+
 describe('ClubDetail', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -89,11 +133,27 @@ describe('ClubDetail', () => {
           provide: GatheringService,
           useValue: { list: () => of(GATHERINGS), clubIdOf: () => 'club-1' },
         },
+        {
+          provide: ScoreService,
+          useValue: {
+            listForGathering: (id: string) => of(id === 'g-past' ? [PAST_SCORE] : []),
+          },
+        },
+        {
+          provide: RegistrationService,
+          useValue: {
+            listForGathering: (id: string) => of(id === 'g-past' ? [PAST_REG] : []),
+          },
+        },
+        {
+          provide: ShooterService,
+          useValue: { list: () => of(SHOOTERS) },
+        },
       ],
     }).compileComponents();
   });
 
-  it('renders contact details, directions link, range rules, and upcoming/past matches', () => {
+  it('renders contact details, directions link, range rules, season standings, and matches', () => {
     const fixture = TestBed.createComponent(ClubDetail);
     fixture.detectChanges();
 
@@ -104,6 +164,8 @@ describe('ClubDetail', () => {
     expect(el.textContent).toContain('Cold range at all times.');
     expect(el.textContent).toContain('Future USPSA Match');
     expect(el.textContent).toContain('Completed USPSA Match');
+    expect(el.textContent).toContain('Season Standings');
+    expect(el.textContent).toContain('Alex Miller');
 
     const directionsLink = Array.from(el.querySelectorAll('a')).find((a) =>
       a.textContent?.includes('Get directions'),

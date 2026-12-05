@@ -14,6 +14,7 @@ import { LoadingSpinner } from '../../../core/ui/loading-spinner/loading-spinner
 import { Club } from '../../../models/club';
 import { Gathering } from '../../../models/gathering';
 import { ClubService } from '../club.service';
+import { ClubSeasonStandings } from '../club-season-standings/club-season-standings';
 import { GatheringService } from '../../gatherings/gathering.service';
 import {
   formatLocalDay,
@@ -32,6 +33,7 @@ import {
     MatIconModule,
     ErrorMessage,
     LoadingSpinner,
+    ClubSeasonStandings,
   ],
   templateUrl: './club-detail.html',
   styleUrl: './club-detail.css',
