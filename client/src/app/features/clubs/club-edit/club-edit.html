@@ -47,6 +47,26 @@
     </mat-form-field>
 
     <mat-form-field appearance="outline">
+      <mat-label>Primary contact / Match Director</mat-label>
+      <input matInput formControlName="contactName" placeholder="e.g. Jordan Hayes — Match Director" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Phone</mat-label>
+      <input matInput type="tel" formControlName="phone" placeholder="(512) 555-0148" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Range directions &amp; parking</mat-label>
+      <textarea matInput formControlName="directions" rows="3" placeholder="Gate hours, turn-by-turn entry, parking area"></textarea>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Club range rules (one per line)</mat-label>
+      <textarea matInput formControlName="rangeRules" rows="4" placeholder="Cold range at all times.&#10;Eye and ear protection required."></textarea>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
       <mat-label>Latitude (optional)</mat-label>
       <input matInput type="number" step="0.0001" formControlName="latitude" placeholder="e.g. 30.2145" />
     </mat-form-field>

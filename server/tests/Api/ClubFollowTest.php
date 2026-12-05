@@ -41,4 +41,24 @@ final class ClubFollowTest extends ApiTestBase
 			$this->request('POST', '/club/00000000-0000-4000-8000-000000000000/follow', 'alice')->getStatusCode(),
 		);
 	}
+
+	public function testClubManagerCanUpdateContactAndRangeDirections(): void
+	{
+		$club = $this->createClub('Range Club');
+		$this->createUser('md', $club);
+
+		$res = $this->request('PATCH', "/club/{$club->getId()}", 'md', [
+			'contactName' => 'Jordan Hayes — Match Director',
+			'phone' => '(512) 555-0148',
+			'directions' => 'Turn left at the red barn; main gate opens at 7:30 AM.',
+			'rangeRules' => "Cold range at all times.\nEye and ear protection required on all bays.",
+		]);
+
+		self::assertSame(200, $res->getStatusCode());
+		$data = $res->toArray();
+		self::assertSame('Jordan Hayes — Match Director', $data['contactName']);
+		self::assertSame('(512) 555-0148', $data['phone']);
+		self::assertStringContainsString('red barn', $data['directions']);
+		self::assertStringContainsString('Cold range', $data['rangeRules']);
+	}
 }

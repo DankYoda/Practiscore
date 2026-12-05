@@ -9,6 +9,7 @@ use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\Patch;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Uid\Uuid;
@@ -68,6 +69,18 @@ class Club{
 	#[Assert\Range(min: -180, max: 180)]
 	#[Groups(['user:default:read'])]
 	private ?float $longitude = null;
+	#[ORM\Column(length: 40, nullable: true)]
+	#[Groups(['user:default:read'])]
+	private ?string $phone = null;
+	#[ORM\Column(length: 120, nullable: true)]
+	#[Groups(['user:default:read'])]
+	private ?string $contactName = null;
+	#[ORM\Column(type: Types::TEXT, nullable: true)]
+	#[Groups(['user:default:read'])]
+	private ?string $directions = null;
+	#[ORM\Column(type: Types::TEXT, nullable: true)]
+	#[Groups(['user:default:read'])]
+	private ?string $rangeRules = null;
 	
 	#[ORM\OneToMany(targetEntity: Gathering::class, mappedBy: 'club')]
 	private Collection $gatherings;
@@ -157,5 +170,45 @@ class Club{
 	public function setLongitude(?float $longitude): void
 	{
 		$this->longitude = $longitude;
+	}
+
+	public function getPhone(): ?string
+	{
+		return $this->phone;
+	}
+
+	public function setPhone(?string $phone): void
+	{
+		$this->phone = $phone;
+	}
+
+	public function getContactName(): ?string
+	{
+		return $this->contactName;
+	}
+
+	public function setContactName(?string $contactName): void
+	{
+		$this->contactName = $contactName;
+	}
+
+	public function getDirections(): ?string
+	{
+		return $this->directions;
+	}
+
+	public function setDirections(?string $directions): void
+	{
+		$this->directions = $directions;
+	}
+
+	public function getRangeRules(): ?string
+	{
+		return $this->rangeRules;
+	}
+
+	public function setRangeRules(?string $rangeRules): void
+	{
+		$this->rangeRules = $rangeRules;
 	}
 }

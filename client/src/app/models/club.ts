@@ -7,6 +7,10 @@ export interface Club {
   website: string;
   latitude?: number | null;
   longitude?: number | null;
+  phone?: string | null;
+  contactName?: string | null;
+  directions?: string | null;
+  rangeRules?: string | null;
 }
 
 export interface ClubPatchInput {
@@ -17,4 +21,8 @@ export interface ClubPatchInput {
   website: string;
   latitude?: number | null;
   longitude?: number | null;
+  phone?: string | null;
+  contactName?: string | null;
+  directions?: string | null;
+  rangeRules?: string | null;
 }
