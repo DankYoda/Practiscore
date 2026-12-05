@@ -176,6 +176,15 @@
               </button>
               <button mat-button type="button" (click)="cancelWithdrawPrompt()">Keep</button>
             } @else {
+              <button
+                mat-icon-button
+                type="button"
+                aria-label="Add to calendar (.ics)"
+                title="Download .ics calendar file"
+                (click)="downloadIcs(item)"
+              >
+                <mat-icon>event</mat-icon>
+              </button>
               <a mat-stroked-button [routerLink]="['/matches', item.gathering.id]">Details</a>
               <button
                 mat-button

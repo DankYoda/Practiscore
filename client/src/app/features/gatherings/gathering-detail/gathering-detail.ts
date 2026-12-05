@@ -9,11 +9,13 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatTableModule } from '@angular/material/table';
 import { MatTabsModule } from '@angular/material/tabs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { API_DATE_TIMEZONE } from '../../../core/api/api-date';
 import { ApiError, toApiError } from '../../../core/api/http-error';
+import { buildGoogleCalendarUrl, downloadGatheringIcs } from '../../../core/calendar/ics';
 import { ErrorMessage } from '../../../core/ui/error-message/error-message';
 import { LoadingSpinner } from '../../../core/ui/loading-spinner/loading-spinner';
 import { relationId } from '../../../core/api/json-ld';
@@ -51,6 +53,7 @@ import { ShooterService } from '../../shooters/shooter.service';
     MatInputModule,
     MatSelectModule,
     MatIconModule,
+    MatMenuModule,
     MatTableModule,
     MatTabsModule,
     ErrorMessage,
@@ -302,6 +305,24 @@ export class GatheringDetail implements OnInit {
         this.registrationError.set(toApiError(err));
         this.withdrawing.set(false);
       },
+    });
+  }
+
+  protected readonly googleCalendarUrl = computed(() => {
+    const g = this.gathering();
+    if (!g) return '';
+    return buildGoogleCalendarUrl(g, {
+      registration: this.myRegistration(),
+      eventUrl: typeof window !== 'undefined' ? window.location.href : null,
+    });
+  });
+
+  protected downloadCalendar(): void {
+    const g = this.gathering();
+    if (!g) return;
+    downloadGatheringIcs(g, {
+      registration: this.myRegistration(),
+      eventUrl: typeof window !== 'undefined' ? window.location.href : null,
     });
   }
 

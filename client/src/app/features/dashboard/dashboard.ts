@@ -7,6 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '../../core/auth/auth.service';
 import { API_DATE_TIMEZONE } from '../../core/api/api-date';
 import { ApiError, toApiError } from '../../core/api/http-error';
+import { downloadGatheringIcs } from '../../core/calendar/ics';
 import { relationId } from '../../core/api/json-ld';
 import { ErrorMessage } from '../../core/ui/error-message/error-message';
 import { LoadingSpinner } from '../../core/ui/loading-spinner/loading-spinner';
@@ -129,6 +130,18 @@ export class Dashboard implements OnInit {
         this.actionError.set(toApiError(err));
         this.withdrawingId.set(null);
       },
+    });
+  }
+
+  protected downloadIcs(item: RegisteredGatheringItem): void {
+    const eventUrl =
+      typeof window !== 'undefined'
+        ? `${window.location.origin}/matches/${item.gathering.id}`
+        : null;
+    downloadGatheringIcs(item.gathering, {
+      clubName: item.clubName,
+      registration: item.registration,
+      eventUrl,
     });
   }
 
