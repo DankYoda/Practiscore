@@ -8,6 +8,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ApiError, toApiError } from '../../../core/api/http-error';
+import { fromApiDate, toApiDate } from '../../../core/api/api-date';
 import { ErrorMessage } from '../../../core/ui/error-message/error-message';
 import { LoadingSpinner } from '../../../core/ui/loading-spinner/loading-spinner';
 import { MatchType } from '../../../models/match-reference';
@@ -82,10 +83,10 @@ export class GatheringForm implements OnInit {
           city: gathering.city,
           state: gathering.state,
           country: gathering.country,
-          openDate: gathering.openDate.slice(0, 10),
-          closeDate: gathering.closeDate.slice(0, 10),
-          startDate: gathering.startDate.slice(0, 10),
-          endDate: gathering.endDate.slice(0, 10),
+          openDate: fromApiDate(gathering.openDate),
+          closeDate: fromApiDate(gathering.closeDate),
+          startDate: fromApiDate(gathering.startDate),
+          endDate: fromApiDate(gathering.endDate),
           waiver: gathering.waiver,
           eventType: gathering.eventType,
           matchType: gathering.matchType,
@@ -105,7 +106,14 @@ export class GatheringForm implements OnInit {
       return;
     }
     this.saving.set(true);
-    const value = this.form.getRawValue();
+    const form = this.form.getRawValue();
+    const value = {
+      ...form,
+      openDate: toApiDate(form.openDate),
+      closeDate: toApiDate(form.closeDate),
+      startDate: toApiDate(form.startDate),
+      endDate: toApiDate(form.endDate),
+    };
     const request = this.editingId
       ? this.gatheringService.patch(clubId, this.editingId, value)
       : this.gatheringService.create(clubId, value);

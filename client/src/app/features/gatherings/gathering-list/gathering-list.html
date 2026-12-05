@@ -97,7 +97,7 @@
             </div>
             <div class="gathering-card__row mac-tabular">
               <mat-icon>calendar_today</mat-icon>
-              <span>{{ g.startDate | date: 'mediumDate' }} &ndash; {{ g.endDate | date: 'mediumDate' }}</span>
+              <span>{{ g.startDate | date: 'mediumDate' : dateTimezone }} &ndash; {{ g.endDate | date: 'mediumDate' : dateTimezone }}</span>
             </div>
           </div>
 

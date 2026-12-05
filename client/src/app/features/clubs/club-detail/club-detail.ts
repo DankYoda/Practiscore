@@ -6,6 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { forkJoin } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
+import { API_DATE_TIMEZONE } from '../../../core/api/api-date';
 import { ApiError, toApiError } from '../../../core/api/http-error';
 import { ErrorMessage } from '../../../core/ui/error-message/error-message';
 import { LoadingSpinner } from '../../../core/ui/loading-spinner/loading-spinner';
@@ -29,6 +30,8 @@ import { GatheringService } from '../../gatherings/gathering.service';
   styleUrl: './club-detail.css',
 })
 export class ClubDetail implements OnInit {
+  /** Match dates are UTC calendar days; see api-date.ts. */
+  protected readonly dateTimezone = API_DATE_TIMEZONE;
   private readonly route = inject(ActivatedRoute);
   private readonly clubService = inject(ClubService);
   private readonly gatheringService = inject(GatheringService);

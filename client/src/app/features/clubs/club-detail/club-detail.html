@@ -63,7 +63,7 @@
             <span class="club-detail__gathering-sub">{{ g.eventType }} &middot; {{ g.matchType }}</span>
           </div>
           <div class="club-detail__gathering-right">
-            <span class="mac-pill mac-tabular">{{ g.startDate | date: 'mediumDate' }}</span>
+            <span class="mac-pill mac-tabular">{{ g.startDate | date: 'mediumDate' : dateTimezone }}</span>
             <mat-icon>chevron_right</mat-icon>
           </div>
         </a>
