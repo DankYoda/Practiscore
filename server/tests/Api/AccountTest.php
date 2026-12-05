@@ -70,6 +70,81 @@ final class AccountTest extends ApiTestBase
 		self::assertSame($club->getId(), $this->reload(User::class, $user->getId())->getHomeClub()->getId());
 	}
 
+	public function testUserCanSetAndClearHomeClubViaPatch(): void
+	{
+		$club = $this->createClub('Home Range');
+		$carol = $this->createUser('carol');
+
+		$set = $this->request('PATCH', "/user/{$carol->getId()}", 'carol', [
+			'homeClub' => "/club/{$club->getId()}",
+		]);
+		self::assertSame(200, $set->getStatusCode());
+		self::assertSame($club->getId(), $set->toArray()['homeClub']['id']);
+
+		$cleared = $this->request('PATCH', "/user/{$carol->getId()}", 'carol', [
+			'homeClub' => null,
+		]);
+		self::assertSame(200, $cleared->getStatusCode());
+		self::assertArrayNotHasKey('homeClub', $cleared->toArray());
+	}
+
+	public function testUserCanConfigurePublicAliasAndPrivacyPreferences(): void
+	{
+		$carol = $this->createUser('carol');
+
+		$patched = $this->request('PATCH', "/user/{$carol->getId()}", 'carol', [
+			'displayAlias' => 'Carol B.',
+			'useAliasPublicly' => true,
+			'hideGearPublicly' => true,
+		]);
+		self::assertSame(200, $patched->getStatusCode());
+
+		$public = $this->request('GET', "/user/{$carol->getId()}/profile")->toArray();
+		self::assertSame('Carol B.', $public['displayAlias']);
+		self::assertTrue($public['useAliasPublicly']);
+		self::assertTrue($public['hideGearPublicly']);
+		self::assertSame('Carol B.', $public['publicDisplayName']);
+	}
+
+	public function testUserCanManageMultiDivisionClassifications(): void
+	{
+		$carol = $this->createUser('carol');
+
+		$patched = $this->request('PATCH', "/user/{$carol->getId()}", 'carol', [
+			'classifications' => [
+				[
+					'matchType' => 'USPSA',
+					'division' => 'Carry Optics',
+					'classification' => 'A',
+					'memberNumber' => 'A128490',
+					'powerFactor' => 'MINOR',
+				],
+				[
+					'matchType' => 'Steel Challenge',
+					'division' => 'RFPO',
+					'classification' => 'M',
+					'memberNumber' => 'A128490',
+				],
+				[
+					'matchType' => '',
+					'division' => 'Ignored Invalid',
+					'classification' => 'U',
+				],
+			],
+		]);
+		self::assertSame(200, $patched->getStatusCode());
+
+		$public = $this->request('GET', "/user/{$carol->getId()}/profile")->toArray();
+		self::assertCount(2, $public['classifications']);
+		self::assertSame('USPSA', $public['classifications'][0]['matchType']);
+		self::assertSame('Carry Optics', $public['classifications'][0]['division']);
+		self::assertSame('A', $public['classifications'][0]['classification']);
+		self::assertSame('A128490', $public['classifications'][0]['memberNumber']);
+		self::assertSame('MINOR', $public['classifications'][0]['powerFactor']);
+		self::assertSame('RFPO', $public['classifications'][1]['division']);
+		self::assertArrayNotHasKey('powerFactor', $public['classifications'][1]);
+	}
+
 	public function testRegisterForGatheringWithoutOptionalFields(): void
 	{
 		$this->createUser('carol');

@@ -77,9 +77,12 @@ class MatchType {
 		$this->divisions = $divisions;
 	}
 
+	/** Best first (ordinal 1, e.g. GM) down to Unclassified. */
 	public function getClassifications(): Collection
 	{
-		return $this->classifications;
+		$sorted = $this->classifications->toArray();
+		usort($sorted, fn(Classification $a, Classification $b) => $a->getOrdinal() <=> $b->getOrdinal());
+		return new ArrayCollection($sorted);
 	}
 
 	public function setClassifications(Collection $classifications): void

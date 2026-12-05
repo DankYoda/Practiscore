@@ -1,0 +1,44 @@
+.my-classifications {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 780px;
+}
+
+.my-classifications__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.my-classifications__empty {
+  padding: 18px;
+  border-radius: var(--mac-radius-md);
+  background: var(--mac-bg-subtle);
+  font-size: 0.88rem;
+  color: var(--mac-text-secondary);
+}
+
+.my-classifications__form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 14px;
+}
+
+.my-classifications__full {
+  grid-column: 1 / -1;
+}
+
+.my-classifications__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+@media (max-width: 560px) {
+  .my-classifications__form {
+    grid-template-columns: 1fr;
+  }
+}

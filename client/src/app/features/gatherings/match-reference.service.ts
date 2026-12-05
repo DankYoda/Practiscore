@@ -5,6 +5,7 @@ import { environment } from '../../../environments/environment';
 import { jsonLdHeaders } from '../../core/api/api-headers';
 import { JsonLdCollection, unwrapCollection } from '../../core/api/json-ld';
 import { MatchType } from '../../models/match-reference';
+import { byRank } from '../../core/reference/classification';
 
 @Injectable({ providedIn: 'root' })
 export class MatchReferenceService {
@@ -19,7 +20,14 @@ export class MatchReferenceService {
     if (!this.matchTypes$) {
       this.matchTypes$ = this.http
         .get<JsonLdCollection<MatchType>>(`${this.base}/match_type`, { headers: jsonLdHeaders })
-        .pipe(map(unwrapCollection), shareReplay(1));
+        .pipe(
+          map(unwrapCollection),
+          // Every dropdown lists classifications best first (GM … U).
+          map((types) =>
+            types.map((t) => ({ ...t, classifications: [...t.classifications].sort(byRank) })),
+          ),
+          shareReplay(1),
+        );
     }
     return this.matchTypes$;
   }

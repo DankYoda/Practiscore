@@ -1,14 +1,18 @@
 import { Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
 import { AuthService } from '../../core/auth/auth.service';
 import { ProfileDetails } from './profile-details/profile-details';
+import { MyClassifications } from './my-classifications/my-classifications';
 import { MyRegistrations } from './my-registrations/my-registrations';
 import { MyScores } from './my-scores/my-scores';
 import { MyVideos } from './my-videos/my-videos';
 
 @Component({
   selector: 'app-profile',
-  imports: [MatTabsModule, ProfileDetails, MyRegistrations, MyScores, MyVideos],
+  imports: [RouterLink, MatButtonModule, MatIconModule, MatTabsModule, ProfileDetails, MyClassifications, MyRegistrations, MyScores, MyVideos],
   templateUrl: './profile.html',
   styleUrl: './profile.css',
 })

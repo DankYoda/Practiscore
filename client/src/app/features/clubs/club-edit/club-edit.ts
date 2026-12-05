@@ -42,6 +42,10 @@ export class ClubEdit implements OnInit {
     address: this.fb.nonNullable.control('', Validators.required),
     socials: this.fb.nonNullable.control(''),
     website: this.fb.nonNullable.control(''),
+    contactName: this.fb.nonNullable.control(''),
+    phone: this.fb.nonNullable.control(''),
+    directions: this.fb.nonNullable.control(''),
+    rangeRules: this.fb.nonNullable.control(''),
     latitude: this.fb.control<number | null>(null, [Validators.min(-90), Validators.max(90)]),
     longitude: this.fb.control<number | null>(null, [Validators.min(-180), Validators.max(180)]),
   });
@@ -56,6 +60,10 @@ export class ClubEdit implements OnInit {
           address: club.address,
           socials: club.socials,
           website: club.website,
+          contactName: club.contactName ?? '',
+          phone: club.phone ?? '',
+          directions: club.directions ?? '',
+          rangeRules: club.rangeRules ?? '',
           latitude: club.latitude ?? null,
           longitude: club.longitude ?? null,
         });
@@ -77,6 +85,10 @@ export class ClubEdit implements OnInit {
     this.clubService
       .patch(this.clubId, {
         ...raw,
+        contactName: raw.contactName.trim() || null,
+        phone: raw.phone.trim() || null,
+        directions: raw.directions.trim() || null,
+        rangeRules: raw.rangeRules.trim() || null,
         latitude: raw.latitude !== null && raw.latitude !== undefined ? Number(raw.latitude) : null,
         longitude:
           raw.longitude !== null && raw.longitude !== undefined ? Number(raw.longitude) : null,

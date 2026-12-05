@@ -1,0 +1,133 @@
+<div class="mac-page-header">
+  <div class="mac-page-title-group">
+    <h1>Divisions &amp; Classifications Guide</h1>
+    <p class="mac-page-subtitle">
+      Not sure what to pick when registering? Browse divisions, skill classes, and power factor rules.
+    </p>
+  </div>
+
+  <a mat-stroked-button routerLink="/matches">
+    <mat-icon>event</mat-icon>
+    Browse matches
+  </a>
+</div>
+
+@if (loading()) {
+  <app-loading-spinner></app-loading-spinner>
+} @else if (error()) {
+  <app-error-message [error]="error()!"></app-error-message>
+} @else if (matchTypes().length === 0) {
+  <div class="mac-empty-state">
+    <div class="mac-empty-state__icon">
+      <mat-icon>menu_book</mat-icon>
+    </div>
+    <p class="mac-empty-state__title">No disciplines configured</p>
+    <p class="mac-empty-state__body">Match types, divisions, and classifications will appear here.</p>
+  </div>
+} @else if (selectedType(); as mt) {
+  <div class="guide__bar">
+    <div class="mac-segmented" role="group" aria-label="Select discipline">
+      @for (type of matchTypes(); track type.name) {
+        <button
+          type="button"
+          class="mac-segmented__btn"
+          [class.mac-segmented__btn--active]="mt.name === type.name"
+          [attr.aria-pressed]="mt.name === type.name"
+          (click)="selectedName.set(type.name)"
+        >
+          <span>{{ type.name }}</span>
+          <span class="mac-segmented__count mac-tabular">{{ type.divisions.length }}</span>
+        </button>
+      }
+    </div>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="guide__search">
+      <mat-icon matPrefix class="guide__prefix-icon">search</mat-icon>
+      <mat-label>Filter divisions</mat-label>
+      <input
+        matInput
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event)"
+        placeholder="e.g. Carry Optics, 1911, rimfire"
+      />
+    </mat-form-field>
+  </div>
+
+  <div class="mac-section-header">
+    <div class="mac-section-title">
+      <h2>{{ mt.name }} Divisions</h2>
+      <span class="mac-pill mac-tabular">{{ filteredDivisions().length }}</span>
+    </div>
+  </div>
+
+  @if (filteredDivisions().length === 0) {
+    <div class="mac-surface mac-surface--padded guide__muted">
+      No divisions match "{{ search() }}".
+    </div>
+  } @else {
+    <div class="guide__div-grid">
+      @for (div of filteredDivisions(); track div.name) {
+        <div class="mac-surface mac-surface--padded guide__div-card">
+          <div class="guide__div-top">
+            <h3>{{ div.name }}</h3>
+            <span class="mac-pill mac-pill--accent">{{ div.powerFactor }}</span>
+          </div>
+          <p class="guide__div-desc">{{ div.summary }}</p>
+        </div>
+      }
+    </div>
+  }
+
+  <div class="guide__bottom">
+    <section>
+      <div class="mac-section-header">
+        <div class="mac-section-title">
+          <h2>Classifications</h2>
+          <span class="mac-pill mac-tabular">{{ sortedClassifications().length }}</span>
+        </div>
+      </div>
+
+      <div class="mac-surface guide__ladder">
+        @for (cls of sortedClassifications(); track cls.name) {
+          <div class="guide__class-row">
+            <span class="mac-pill mac-pill--accent guide__class-code">{{ cls.name }}</span>
+            <div class="guide__class-info">
+              <strong>{{ cls.title }}</strong>
+              <span class="mac-tabular">{{ cls.band }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section>
+      <div class="mac-section-header">
+        <div class="mac-section-title">
+          <h2>Power Factor &amp; Categories</h2>
+        </div>
+      </div>
+
+      <div class="mac-surface mac-surface--padded guide__info">
+        <h3>First-time shooter tip</h3>
+        <p class="guide__text">
+          If you don't have an official classification yet, select <strong>U</strong> (or
+          <strong>UN</strong>) and <strong>Minor</strong> power factor during registration. Most
+          standard 9mm factory loads easily clear Minor (125+ PF).
+        </p>
+
+        <div class="guide__formula mac-tabular">
+          Power Factor = (Bullet Weight in grains &times; Velocity in fps) &divide; 1,000
+        </div>
+
+        @if (categories().length > 0) {
+          <h3>Eligible Categories</h3>
+          <div class="guide__cats">
+            @for (cat of categories(); track cat) {
+              <span class="mac-pill mac-pill--purple">{{ cat }}</span>
+            }
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+}

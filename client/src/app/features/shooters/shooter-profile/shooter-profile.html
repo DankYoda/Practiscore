@@ -10,17 +10,29 @@
 } @else if (profile(); as p) {
   <div class="mac-surface mac-surface--padded shooter-profile__hero">
     <span class="mac-avatar mac-avatar--lg" aria-hidden="true">
-      {{ (p.firstName.charAt(0) + p.lastName.charAt(0) || p.username.slice(0, 2)).toUpperCase() }}
+      {{ publicInitials(p) }}
     </span>
     <div class="shooter-profile__identity">
-      <h1>{{ p.firstName }} {{ p.lastName }}</h1>
+      <h1>{{ publicName(p) }}</h1>
       <p class="shooter-profile__username">&#64;{{ p.username }}</p>
-      @if (p.titles) {
-        <span class="mac-pill mac-pill--purple shooter-profile__titles">
-          <mat-icon>military_tech</mat-icon>
-          {{ p.titles }}
-        </span>
-      }
+      <div class="shooter-profile__badges">
+        @if (p.titles) {
+          <span class="mac-pill mac-pill--purple">
+            <mat-icon>military_tech</mat-icon>
+            {{ p.titles }}
+          </span>
+        }
+        @if (matchHistory().length > 0) {
+          <span class="mac-pill mac-tabular">
+            {{ matchHistory().length }} {{ matchHistory().length === 1 ? 'match' : 'matches' }} scored
+          </span>
+        }
+        @if (overallAlphaPercent() !== null) {
+          <span class="mac-pill mac-pill--green mac-tabular">
+            {{ overallAlphaPercent() | number: '1.1-1' }}% Alpha
+          </span>
+        }
+      </div>
     </div>
   </div>
 
@@ -29,42 +41,172 @@
       <div class="shooter-profile__row">
         <span class="shooter-profile__label">Home club</span>
         <span class="shooter-profile__value">
-          <a [routerLink]="['/clubs', relationId(p.homeClub)]">{{ relationId(p.homeClub) }}</a>
+          <a [routerLink]="['/clubs', relationId(p.homeClub)]">{{ homeClubName() }}</a>
         </span>
       </div>
     }
-    @if (p.guns) {
-      <div class="shooter-profile__row">
-        <span class="shooter-profile__label">Guns</span>
-        <span class="shooter-profile__value">{{ p.guns }}</span>
-      </div>
+    @if (!p.hideGearPublicly) {
+      @if (p.guns) {
+        <div class="shooter-profile__row">
+          <span class="shooter-profile__label">Guns</span>
+          <span class="shooter-profile__value">{{ p.guns }}</span>
+        </div>
+      }
+      @if (p.optics) {
+        <div class="shooter-profile__row">
+          <span class="shooter-profile__label">Optics</span>
+          <span class="shooter-profile__value">{{ p.optics }}</span>
+        </div>
+      }
+      @if (p.ammo) {
+        <div class="shooter-profile__row">
+          <span class="shooter-profile__label">Ammo</span>
+          <span class="shooter-profile__value">{{ p.ammo }}</span>
+        </div>
+      }
+      @if (p.instagramHandle) {
+        <div class="shooter-profile__row">
+          <span class="shooter-profile__label">Instagram</span>
+          <span class="shooter-profile__value">&#64;{{ p.instagramHandle }}</span>
+        </div>
+      }
+      @if (p.bio) {
+        <div class="shooter-profile__row shooter-profile__row--stacked">
+          <span class="shooter-profile__label">Bio</span>
+          <p class="shooter-profile__bio">{{ p.bio }}</p>
+        </div>
+      }
+    } @else {
+      <div class="shooter-profile__empty">This shooter keeps gear and bio details private.</div>
     }
-    @if (p.optics) {
-      <div class="shooter-profile__row">
-        <span class="shooter-profile__label">Optics</span>
-        <span class="shooter-profile__value">{{ p.optics }}</span>
-      </div>
-    }
-    @if (p.ammo) {
-      <div class="shooter-profile__row">
-        <span class="shooter-profile__label">Ammo</span>
-        <span class="shooter-profile__value">{{ p.ammo }}</span>
-      </div>
-    }
-    @if (p.instagramHandle) {
-      <div class="shooter-profile__row">
-        <span class="shooter-profile__label">Instagram</span>
-        <span class="shooter-profile__value">&#64;{{ p.instagramHandle }}</span>
-      </div>
-    }
-    @if (p.bio) {
-      <div class="shooter-profile__row shooter-profile__row--stacked">
-        <span class="shooter-profile__label">Bio</span>
-        <p class="shooter-profile__bio">{{ p.bio }}</p>
-      </div>
-    }
-    @if (!p.homeClub && !p.guns && !p.optics && !p.ammo && !p.instagramHandle && !p.bio) {
+    @if (!p.hideGearPublicly && !p.homeClub && !p.guns && !p.optics && !p.ammo && !p.instagramHandle && !p.bio) {
       <div class="shooter-profile__empty">No additional profile details listed yet.</div>
     }
   </div>
+
+  @if (p.classifications && p.classifications.length > 0) {
+    <div class="mac-section-header">
+      <div class="mac-section-title">
+        <h2>Classification Card</h2>
+        <span class="mac-pill mac-tabular">{{ p.classifications.length }}</span>
+      </div>
+    </div>
+
+    <app-classification-card [classifications]="p.classifications"></app-classification-card>
+  }
+
+  <div class="mac-section-header">
+    <div class="mac-section-title">
+      <h2>Match History</h2>
+      <span class="mac-pill mac-tabular">{{ matchHistory().length }}</span>
+    </div>
+  </div>
+
+  @if (matchHistory().length === 0) {
+    <div class="mac-surface mac-surface--padded shooter-profile__empty-card">
+      No posted match scores yet.
+    </div>
+  } @else {
+    <div class="mac-surface shooter-profile__history">
+      @for (entry of matchHistory(); track entry.gathering.id) {
+        <div class="shooter-profile__history-row">
+          <div class="shooter-profile__history-main">
+            <div class="shooter-profile__badges">
+              <span class="mac-pill">{{ entry.gathering.matchType }}</span>
+              <span class="mac-pill mac-pill--green mac-tabular">
+                {{ entry.alphaPercent | number: '1.1-1' }}% A
+              </span>
+            </div>
+            <a [routerLink]="['/matches', entry.gathering.id]" class="shooter-profile__history-title">
+              {{ entry.gathering.description }}
+            </a>
+            <span class="shooter-profile__history-meta mac-tabular">
+              {{ entry.gathering.startDate | date: 'mediumDate' : dateTimezone }} &middot;
+              {{ entry.gathering.city }}, {{ entry.gathering.state }}
+            </span>
+          </div>
+
+          <div class="shooter-profile__history-right">
+            @for (s of entry.scores; track s.id) {
+              <div class="shooter-profile__hits">
+                <span class="mac-score-badge mac-score-badge--alpha">A {{ s.alpha }}</span>
+                <span class="mac-score-badge mac-score-badge--charlie">C {{ s.charlie }}</span>
+                <span class="mac-score-badge mac-score-badge--delta">D {{ s.delta }}</span>
+                <span class="mac-score-badge" [class.mac-score-badge--penalty]="s.mike > 0">
+                  M {{ s.mike }}
+                </span>
+                <span class="mac-score-badge" [class.mac-score-badge--penalty]="s.noShoot > 0">
+                  NS {{ s.noShoot }}
+                </span>
+              </div>
+            }
+            <a mat-stroked-button [routerLink]="['/scores', entry.gathering.id]">Leaderboard</a>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <div class="mac-section-header">
+    <div class="mac-section-title">
+      <h2>Videos</h2>
+      @if (auth.isAuthenticated()) {
+        <span class="mac-pill mac-tabular">{{ videoCards().length }}</span>
+      }
+    </div>
+  </div>
+
+  @if (!auth.isAuthenticated()) {
+    <div class="mac-surface mac-surface--padded shooter-profile__signin-box">
+      <span>Sign in to watch this shooter's posted match videos.</span>
+      <a mat-stroked-button routerLink="/login" [queryParams]="{ returnUrl: '/shooters/' + p.id }">
+        Log in
+      </a>
+    </div>
+  } @else if (videoCards().length === 0) {
+    <div class="mac-surface mac-surface--padded shooter-profile__empty-card">
+      No match videos posted yet.
+    </div>
+  } @else {
+    <div class="shooter-profile__video-grid">
+      @for (item of videoCards(); track item.video.id) {
+        <div class="mac-surface shooter-profile__video-card">
+          @if (playingVideoId() === item.video.id && item.parsed.embedUrl) {
+            <div class="shooter-profile__frame-wrap">
+              <iframe
+                [src]="trustedEmbedUrl(item.parsed.embedUrl)"
+                [title]="item.video.description"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+              ></iframe>
+            </div>
+          } @else if (item.parsed.embedUrl) {
+            <button
+              type="button"
+              class="shooter-profile__thumb"
+              [attr.aria-label]="'Play ' + item.video.description"
+              (click)="playVideo(item.video.id)"
+            >
+              @if (item.parsed.thumbnailUrl) {
+                <img [src]="item.parsed.thumbnailUrl" [alt]="item.video.description" loading="lazy" />
+              }
+              <span class="shooter-profile__play">
+                <mat-icon>play_arrow</mat-icon>
+              </span>
+            </button>
+          }
+
+          <div class="shooter-profile__video-body">
+            <p class="shooter-profile__video-desc">{{ item.video.description }}</p>
+            @if (item.parsed.safeHref; as href) {
+              <a [href]="href" target="_blank" rel="noopener" class="shooter-profile__video-link">
+                <span>Open video</span>
+                <mat-icon>open_in_new</mat-icon>
+              </a>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
 }

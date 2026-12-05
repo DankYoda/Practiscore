@@ -99,6 +99,20 @@
       </div>
 
       <div class="gathering-detail__actions">
+        <button mat-stroked-button type="button" [matMenuTriggerFor]="calendarMenu">
+          <mat-icon>event</mat-icon>
+          Add to calendar
+        </button>
+        <mat-menu #calendarMenu="matMenu">
+          <button mat-menu-item type="button" (click)="downloadCalendar()">
+            <mat-icon>download</mat-icon>
+            <span>Download .ics (Apple / Outlook)</span>
+          </button>
+          <a mat-menu-item [href]="googleCalendarUrl()" target="_blank" rel="noopener">
+            <mat-icon>open_in_new</mat-icon>
+            <span>Add to Google Calendar</span>
+          </a>
+        </mat-menu>
         @if (auth.managesClub(clubId())) {
           <a mat-stroked-button [routerLink]="['/matches', g.id, 'edit']">
             <mat-icon>edit</mat-icon>
@@ -208,7 +222,7 @@
             @if ((matchType()?.classifications ?? []).length > 0) {
               <mat-select formControlName="classification">
                 @for (c of matchType()!.classifications; track c.name) {
-                  <mat-option [value]="c.name">{{ c.name }}</mat-option>
+                  <mat-option [value]="c.name">{{ c.name | classificationLabel }}</mat-option>
                 }
               </mat-select>
             } @else {

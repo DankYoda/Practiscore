@@ -31,6 +31,12 @@
       </div>
 
       <div class="club-detail__actions">
+        @if (directionsUrl(); as dirUrl) {
+          <a mat-stroked-button [href]="dirUrl" target="_blank" rel="noopener">
+            <mat-icon>directions</mat-icon>
+            Get directions
+          </a>
+        }
         @if (auth.isAuthenticated()) {
           @let following = auth.followsClub(c.id);
           <button
@@ -54,24 +60,118 @@
     </div>
   </div>
 
+  <div class="club-detail__cards">
+    <section class="mac-surface mac-surface--padded club-detail__info-card">
+      <div class="club-detail__card-head">
+        <mat-icon>contact_mail</mat-icon>
+        <h3>Contact &amp; Links</h3>
+      </div>
+
+      <div class="club-detail__kv">
+        @if (c.contactName) {
+          <div class="club-detail__kv-row">
+            <mat-icon>badge</mat-icon>
+            <span>{{ c.contactName }}</span>
+          </div>
+        }
+        @if (c.email) {
+          <a [href]="'mailto:' + c.email" class="club-detail__kv-row">
+            <mat-icon>mail</mat-icon>
+            <span>{{ c.email }}</span>
+          </a>
+        }
+        @if (c.phone) {
+          <a [href]="'tel:' + c.phone" class="club-detail__kv-row mac-tabular">
+            <mat-icon>call</mat-icon>
+            <span>{{ c.phone }}</span>
+          </a>
+        }
+        @if (c.socials) {
+          <div class="club-detail__kv-row">
+            <mat-icon>alternate_email</mat-icon>
+            <span>{{ c.socials }}</span>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="mac-surface mac-surface--padded club-detail__info-card">
+      <div class="club-detail__card-head">
+        <mat-icon>map</mat-icon>
+        <h3>Range Directions &amp; Rules</h3>
+      </div>
+
+      @if (c.directions) {
+        <p class="club-detail__text">{{ c.directions }}</p>
+      } @else {
+        <p class="club-detail__muted">
+          Use the <strong>Get directions</strong> button above to navigate directly to the range.
+        </p>
+      }
+
+      @if (ruleItems().length > 0) {
+        <ul class="club-detail__rules">
+          @for (rule of ruleItems(); track rule) {
+            <li>{{ rule }}</li>
+          }
+        </ul>
+      }
+    </section>
+  </div>
+
   <div class="mac-section-header">
     <div class="mac-section-title">
-      <h2>Upcoming matches</h2>
-      <span class="mac-pill mac-tabular">{{ gatherings().length }}</span>
+      <h2>Upcoming matches &amp; classes</h2>
+      <span class="mac-pill mac-tabular">{{ upcomingGatherings().length }}</span>
     </div>
   </div>
 
-  @if (gatherings().length === 0) {
+  @if (upcomingGatherings().length === 0) {
     <div class="mac-empty-state">
       <div class="mac-empty-state__icon">
         <mat-icon>event_note</mat-icon>
       </div>
-      <p class="mac-empty-state__title">No matches scheduled</p>
-      <p class="mac-empty-state__body">This club hasn't posted any upcoming matches yet.</p>
+      <p class="mac-empty-state__title">No upcoming matches scheduled</p>
+      <p class="mac-empty-state__body">This club hasn't posted any upcoming events yet.</p>
     </div>
   } @else {
     <div class="mac-surface club-detail__list">
-      @for (g of gatherings(); track g.id) {
+      @for (g of upcomingGatherings(); track g.id) {
+        @let status = registrationStatus(g);
+        <a class="club-detail__gathering" [routerLink]="['/matches', g.id]">
+          <div class="club-detail__gathering-info">
+            <span class="club-detail__gathering-title">{{ g.description }}</span>
+            <span class="club-detail__gathering-sub">{{ g.eventType }} &middot; {{ g.matchType }}</span>
+          </div>
+          <div class="club-detail__gathering-right">
+            @if (status) {
+              <span
+                class="mac-pill"
+                [class.mac-pill--green]="status.kind === 'open'"
+                [class.mac-pill--orange]="status.kind === 'upcoming' || status.kind === 'closing_soon'"
+                [class.mac-pill--red]="status.kind === 'closed' || status.kind === 'full'"
+              >
+                {{ status.label }}
+              </span>
+            }
+            <span class="mac-pill mac-tabular">{{ g.startDate | date: 'mediumDate' : dateTimezone }}</span>
+            <mat-icon>chevron_right</mat-icon>
+          </div>
+        </a>
+      }
+    </div>
+  }
+
+  @if (pastGatherings().length > 0) {
+    <div class="mac-section-header">
+      <div class="mac-section-title">
+        <h2>Past events</h2>
+        <span class="mac-pill mac-tabular">{{ pastGatherings().length }}</span>
+      </div>
+    </div>
+
+    <div class="mac-surface club-detail__list">
+      @for (g of pastGatherings(); track g.id) {
         <a class="club-detail__gathering" [routerLink]="['/matches', g.id]">
           <div class="club-detail__gathering-info">
             <span class="club-detail__gathering-title">{{ g.description }}</span>

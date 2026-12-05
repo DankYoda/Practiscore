@@ -12,6 +12,10 @@
   gap: 2px;
 }
 
+.profile-header__public {
+  margin-left: auto;
+}
+
 mat-tab-group ::ng-deep .mat-mdc-tab-body-content {
   padding: 20px 2px 8px;
 }

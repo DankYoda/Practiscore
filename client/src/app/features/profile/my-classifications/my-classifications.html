@@ -1,0 +1,94 @@
+<div class="my-classifications">
+  @if (error()) {
+    <app-error-message [error]="error()!"></app-error-message>
+  }
+
+  <section class="mac-form-card">
+    <div class="my-classifications__head">
+      <div>
+        <h2 class="mac-form-section-title">Classification Card</h2>
+        <p class="mac-form-section-desc">
+          Save your current classifications across sports and divisions. Displayed on your public profile and
+          used to auto-fill match registration forms.
+        </p>
+      </div>
+      <a mat-stroked-button routerLink="/guide">
+        <mat-icon>menu_book</mat-icon>
+        Divisions guide
+      </a>
+    </div>
+
+    @if (entries().length === 0) {
+      <div class="my-classifications__empty">
+        No classifications on your card yet. Add your first division below to speed up match sign-up.
+      </div>
+    } @else {
+      <app-classification-card
+        [classifications]="entries()"
+        [removable]="true"
+        [busy]="saving()"
+        (remove)="removeEntry($event)"
+      ></app-classification-card>
+    }
+  </section>
+
+  <section class="mac-form-card">
+    <h2 class="mac-form-section-title">Add or Update Division</h2>
+    <p class="mac-form-section-desc">
+      Adding an existing match type &amp; division updates its classification in place.
+    </p>
+
+    <form [formGroup]="form" (ngSubmit)="saveEntry()" class="my-classifications__form">
+      <mat-form-field appearance="outline">
+        <mat-label>Match type</mat-label>
+        <mat-select
+          formControlName="matchType"
+          (selectionChange)="onMatchTypeChange($event.value)"
+        >
+          @for (mt of matchTypes(); track mt.name) {
+            <mat-option [value]="mt.name">{{ mt.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Division</mat-label>
+        <mat-select formControlName="division">
+          @for (div of activeMatchType()?.divisions ?? []; track div.name) {
+            <mat-option [value]="div.name">{{ div.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Classification</mat-label>
+        <mat-select formControlName="classification">
+          @for (cls of activeMatchType()?.classifications ?? []; track cls.name) {
+            <mat-option [value]="cls.name">{{ cls.name | classificationLabel }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Preferred power factor (optional)</mat-label>
+        <mat-select formControlName="powerFactor">
+          <mat-option [value]="null">Not specified</mat-option>
+          <mat-option value="MAJOR">Major</mat-option>
+          <mat-option value="MINOR">Minor</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="my-classifications__full">
+        <mat-label>Member number (optional)</mat-label>
+        <input matInput formControlName="memberNumber" placeholder="e.g. A128490 or TY94210" class="mac-tabular" />
+      </mat-form-field>
+
+      <div class="my-classifications__actions my-classifications__full">
+        <button mat-flat-button type="submit" [disabled]="form.invalid || saving()">
+          <mat-icon>add</mat-icon>
+          Save to card
+        </button>
+      </div>
+    </form>
+  </section>
+</div>

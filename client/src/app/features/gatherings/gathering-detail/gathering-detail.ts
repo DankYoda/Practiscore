@@ -1,3 +1,4 @@
+import { ClassificationLabelPipe } from '../../../core/reference/classification';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -9,11 +10,13 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatTableModule } from '@angular/material/table';
 import { MatTabsModule } from '@angular/material/tabs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { API_DATE_TIMEZONE } from '../../../core/api/api-date';
 import { ApiError, toApiError } from '../../../core/api/http-error';
+import { buildGoogleCalendarUrl, downloadGatheringIcs } from '../../../core/calendar/ics';
 import { ErrorMessage } from '../../../core/ui/error-message/error-message';
 import { LoadingSpinner } from '../../../core/ui/loading-spinner/loading-spinner';
 import { relationId } from '../../../core/api/json-ld';
@@ -36,11 +39,13 @@ import { SquadBoard } from '../squad-board/squad-board';
 import { MatchBook } from '../match-book/match-book';
 import { RegistrationService } from '../../registrations/registration.service';
 import { ScoreService } from '../../scores/score.service';
+import { publicShooterName } from '../../shooters/shooter-display';
 import { ShooterService } from '../../shooters/shooter.service';
 
 @Component({
   selector: 'app-gathering-detail',
   imports: [
+    ClassificationLabelPipe,
     RouterLink,
     DatePipe,
     CurrencyPipe,
@@ -51,6 +56,7 @@ import { ShooterService } from '../../shooters/shooter.service';
     MatInputModule,
     MatSelectModule,
     MatIconModule,
+    MatMenuModule,
     MatTableModule,
     MatTabsModule,
     ErrorMessage,
@@ -105,13 +111,11 @@ export class GatheringDetail implements OnInit {
   protected readonly shooterNames = computed<Record<string, string>>(() => {
     const map: Record<string, string> = {};
     for (const s of this.shooters()) {
-      const full = `${s.firstName} ${s.lastName}`.trim();
-      map[s.id] = full || `@${s.username}`;
+      map[s.id] = publicShooterName(s);
     }
     const me = this.auth.currentUser();
     if (me && !map[me.id]) {
-      const full = `${me.firstName} ${me.lastName}`.trim();
-      map[me.id] = full || `@${me.username}`;
+      map[me.id] = publicShooterName(me);
     }
     return map;
   });
@@ -302,6 +306,24 @@ export class GatheringDetail implements OnInit {
         this.registrationError.set(toApiError(err));
         this.withdrawing.set(false);
       },
+    });
+  }
+
+  protected readonly googleCalendarUrl = computed(() => {
+    const g = this.gathering();
+    if (!g) return '';
+    return buildGoogleCalendarUrl(g, {
+      registration: this.myRegistration(),
+      eventUrl: typeof window !== 'undefined' ? window.location.href : null,
+    });
+  });
+
+  protected downloadCalendar(): void {
+    const g = this.gathering();
+    if (!g) return;
+    downloadGatheringIcs(g, {
+      registration: this.myRegistration(),
+      eventUrl: typeof window !== 'undefined' ? window.location.href : null,
     });
   }
 

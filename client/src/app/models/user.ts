@@ -1,6 +1,14 @@
 import { Iri } from '../core/api/json-ld';
 import { Club } from './club';
 
+export interface ShooterClassification {
+  matchType: string;
+  division: string;
+  classification: string;
+  memberNumber?: string;
+  powerFactor?: 'MAJOR' | 'MINOR';
+}
+
 /** Full shape returned by /user/me and /user/{id} (self-or-admin only). */
 export interface User {
   id: string;
@@ -15,6 +23,11 @@ export interface User {
   ammo: string;
   instagramHandle: string;
   bio: string;
+  displayAlias?: string | null;
+  useAliasPublicly?: boolean;
+  hideGearPublicly?: boolean;
+  publicDisplayName?: string;
+  classifications?: ShooterClassification[];
   homeClub: Iri | Club | null;
   managedClub: Iri | Club | null;
   followedClubs?: Array<Iri | Club>;
@@ -33,6 +46,11 @@ export interface UserPublicProfile {
   ammo: string;
   instagramHandle: string;
   bio: string;
+  displayAlias?: string | null;
+  useAliasPublicly?: boolean;
+  hideGearPublicly?: boolean;
+  publicDisplayName?: string;
+  classifications?: ShooterClassification[];
   homeClub: Iri | Club | null;
 }
 
@@ -46,6 +64,11 @@ export interface UserPatchInput {
   ammo?: string;
   instagramHandle?: string;
   bio?: string;
+  displayAlias?: string | null;
+  useAliasPublicly?: boolean;
+  hideGearPublicly?: boolean;
+  classifications?: ShooterClassification[];
+  homeClub?: Iri | null;
 }
 
 export interface UserRegistrationDetails {

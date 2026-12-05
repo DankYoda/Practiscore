@@ -55,10 +55,10 @@
         <mat-card appearance="outlined" class="shooter-card">
           <div class="shooter-card__row">
             <span class="mac-avatar mac-avatar--md" aria-hidden="true">
-              {{ (s.firstName.charAt(0) + s.lastName.charAt(0) || s.username.slice(0, 2)).toUpperCase() }}
+              {{ publicInitials(s) }}
             </span>
             <div class="shooter-card__info">
-              <h2 class="shooter-card__name">{{ s.firstName }} {{ s.lastName }}</h2>
+              <h2 class="shooter-card__name">{{ publicName(s) }}</h2>
               <span class="shooter-card__handle">&#64;{{ s.username }}</span>
             </div>
             <mat-icon class="shooter-card__chevron">chevron_right</mat-icon>

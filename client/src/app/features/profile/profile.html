@@ -5,6 +5,10 @@
       <h1>{{ user.firstName }} {{ user.lastName }}</h1>
       <p class="mac-page-subtitle">&#64;{{ user.username }} &middot; {{ user.email }}</p>
     </div>
+    <a mat-stroked-button [routerLink]="['/shooters', user.id]" class="profile-header__public">
+      <mat-icon>open_in_new</mat-icon>
+      Public profile
+    </a>
   } @else {
     <h1>My profile</h1>
   }
@@ -13,6 +17,9 @@
 <mat-tab-group class="mac-segmented-tabs" animationDuration="150ms">
   <mat-tab label="Details">
     <app-profile-details></app-profile-details>
+  </mat-tab>
+  <mat-tab label="Classifications">
+    <app-my-classifications></app-my-classifications>
   </mat-tab>
   <mat-tab label="My Registrations">
     <app-my-registrations></app-my-registrations>
