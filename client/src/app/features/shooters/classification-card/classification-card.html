@@ -1,0 +1,52 @@
+@if (groups().length > 0) {
+  <div class="class-card__groups">
+    @for (group of groups(); track group.matchType) {
+      <section class="mac-surface class-card__group">
+        <div class="class-card__group-head">
+          <span class="class-card__match-type">{{ group.matchType }}</span>
+          <span class="mac-pill mac-tabular">
+            {{ group.entries.length }} {{ group.entries.length === 1 ? 'division' : 'divisions' }}
+          </span>
+        </div>
+
+        <div class="class-card__grid">
+          @for (entry of group.entries; track entry.division) {
+            <div class="class-card__tile">
+              <span
+                class="class-card__rank mac-tabular"
+                [attr.data-tone]="badgeTone(entry.classification)"
+              >
+                {{ entry.classification }}
+              </span>
+
+              <div class="class-card__info">
+                <span class="class-card__division">{{ entry.division }}</span>
+                <div class="class-card__meta">
+                  @if (entry.powerFactor) {
+                    <span class="mac-pill">{{ entry.powerFactor === 'MAJOR' ? 'Major' : 'Minor' }}</span>
+                  }
+                  @if (entry.memberNumber) {
+                    <span class="class-card__member mac-tabular">#{{ entry.memberNumber }}</span>
+                  }
+                </div>
+              </div>
+
+              @if (removable()) {
+                <button
+                  mat-icon-button
+                  type="button"
+                  class="class-card__remove"
+                  [disabled]="busy()"
+                  [attr.aria-label]="'Remove ' + entry.matchType + ' ' + entry.division"
+                  (click)="remove.emit(entry)"
+                >
+                  <mat-icon>close</mat-icon>
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </section>
+    }
+  </div>
+}

@@ -84,6 +84,17 @@
     }
   </div>
 
+  @if (p.classifications && p.classifications.length > 0) {
+    <div class="mac-section-header">
+      <div class="mac-section-title">
+        <h2>Classification Card</h2>
+        <span class="mac-pill mac-tabular">{{ p.classifications.length }}</span>
+      </div>
+    </div>
+
+    <app-classification-card [classifications]="p.classifications"></app-classification-card>
+  }
+
   <div class="mac-section-header">
     <div class="mac-section-title">
       <h2>Match History</h2>

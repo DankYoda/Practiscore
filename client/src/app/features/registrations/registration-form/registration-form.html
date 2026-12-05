@@ -22,9 +22,31 @@
       <a routerLink="/guide" target="_blank" rel="noopener">View divisions &amp; classes guide</a>.
     </p>
 
+    @if (savedClassifications().length > 0) {
+      <div class="registration-form__card-bar">
+        <span class="registration-form__card-label">
+          <mat-icon>badge</mat-icon>
+          From your Classification Card
+        </span>
+        <div class="registration-form__card-picks">
+          @for (entry of savedClassifications(); track entry.division) {
+            <button
+              type="button"
+              class="registration-form__card-pick"
+              [class.registration-form__card-pick--active]="form.controls.division.value === entry.division"
+              (click)="applyClassification(entry)"
+            >
+              <span>{{ entry.division }}</span>
+              <span class="mac-tabular">{{ entry.classification }}</span>
+            </button>
+          }
+        </div>
+      </div>
+    }
+
     <mat-form-field appearance="outline">
       <mat-label>Division</mat-label>
-      <mat-select formControlName="division">
+      <mat-select formControlName="division" (selectionChange)="onDivisionChange($event.value)">
         @for (division of matchType()?.divisions ?? []; track division.name) {
           <mat-option [value]="division.name">{{ division.name }}</mat-option>
         }

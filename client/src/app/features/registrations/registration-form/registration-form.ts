@@ -7,15 +7,18 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { AuthService } from '../../../core/auth/auth.service';
 import { ApiError, toApiError } from '../../../core/api/http-error';
 import { ErrorMessage } from '../../../core/ui/error-message/error-message';
 import { LoadingSpinner } from '../../../core/ui/loading-spinner/loading-spinner';
 import { Gathering } from '../../../models/gathering';
 import { MatchType } from '../../../models/match-reference';
 import { Registration } from '../../../models/registration';
+import { ShooterClassification } from '../../../models/user';
 import { buildSquadGroups } from '../../gatherings/gathering-discovery';
 import { GatheringService } from '../../gatherings/gathering.service';
 import { MatchReferenceService } from '../../gatherings/match-reference.service';
+import { findMatchingClassification } from '../../shooters/classification-card.helpers';
 import { RegistrationService } from '../registration.service';
 
 @Component({
@@ -37,6 +40,7 @@ import { RegistrationService } from '../registration.service';
 export class RegistrationForm implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
   private readonly gatheringService = inject(GatheringService);
   private readonly matchReferenceService = inject(MatchReferenceService);
   private readonly registrationService = inject(RegistrationService);
@@ -54,6 +58,16 @@ export class RegistrationForm implements OnInit {
     return g
       ? buildSquadGroups(g, this.existingRegistrations()).filter((s) => s.squadNumber !== null)
       : [];
+  });
+
+  protected readonly savedClassifications = computed<ShooterClassification[]>(() => {
+    const g = this.gathering();
+    const all = this.auth.currentUser()?.classifications ?? [];
+    if (!g || all.length === 0) {
+      return [];
+    }
+    const typeKey = g.matchType.trim().toLowerCase();
+    return all.filter((entry) => entry.matchType.trim().toLowerCase() === typeKey);
   });
 
   protected readonly form = this.fb.group({
@@ -83,6 +97,10 @@ export class RegistrationForm implements OnInit {
         this.gathering.set(gathering);
         this.existingRegistrations.set(registrations);
         this.matchType.set(matchTypes.find((mt) => mt.name === gathering.matchType) ?? null);
+        const firstSaved = this.savedClassifications()[0];
+        if (firstSaved) {
+          this.applyClassification(firstSaved);
+        }
         this.loading.set(false);
       },
       error: (err) => {
@@ -90,6 +108,28 @@ export class RegistrationForm implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  protected applyClassification(entry: ShooterClassification): void {
+    this.form.patchValue({
+      division: entry.division,
+      classification: entry.classification,
+      ...(entry.powerFactor ? { powerFactor: entry.powerFactor } : {}),
+      ...(entry.memberNumber ? { memberNumber: entry.memberNumber } : {}),
+    });
+  }
+
+  protected onDivisionChange(division: string): void {
+    const g = this.gathering();
+    if (!g) return;
+    const match = findMatchingClassification(
+      this.auth.currentUser()?.classifications,
+      g.matchType,
+      division,
+    );
+    if (match) {
+      this.applyClassification(match);
+    }
   }
 
   submit(): void {

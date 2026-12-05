@@ -264,6 +264,10 @@ class User implements UserInterface, PasswordUpgraderInterface, PasswordAuthenti
 	#[ORM\Column(options: ['default' => false])]
 	#[Groups(['user:default:read', 'user:public:read', 'user:patch:write'])]
 	private bool $hideGearPublicly = false;
+	/** @var list<array{matchType: string, division: string, classification: string, memberNumber?: string, powerFactor?: string}>|null */
+	#[ORM\Column(type: Types::JSON, nullable: true)]
+	#[Groups(['user:default:read', 'user:public:read', 'user:patch:write'])]
+	private ?array $classifications = null;
 	#[ORM\Column]
 	#[Groups(['user:default:read'])]
 	private int $admin = 0;
@@ -585,5 +589,47 @@ class User implements UserInterface, PasswordUpgraderInterface, PasswordAuthenti
 	public function unfollowClub(Club $club): void
 	{
 		$this->followedClubs->removeElement($club);
+	}
+
+	/** @return list<array{matchType: string, division: string, classification: string, memberNumber?: string, powerFactor?: string}> */
+	public function getClassifications(): array
+	{
+		return $this->classifications ?? [];
+	}
+
+	/** @param list<array{matchType?: mixed, division?: mixed, classification?: mixed, memberNumber?: mixed, powerFactor?: mixed}>|null $classifications */
+	public function setClassifications(?array $classifications): void
+	{
+		if ($classifications === null) {
+			$this->classifications = [];
+			return;
+		}
+		$sanitized = [];
+		foreach ($classifications as $item) {
+			if (!is_array($item)) {
+				continue;
+			}
+			$matchType = trim((string) ($item['matchType'] ?? ''));
+			$division = trim((string) ($item['division'] ?? ''));
+			$classification = trim((string) ($item['classification'] ?? ''));
+			if ($matchType === '' || $division === '' || $classification === '') {
+				continue;
+			}
+			$entry = [
+				'matchType' => substr($matchType, 0, 60),
+				'division' => substr($division, 0, 80),
+				'classification' => substr($classification, 0, 40),
+			];
+			$memberNumber = trim((string) ($item['memberNumber'] ?? ''));
+			if ($memberNumber !== '') {
+				$entry['memberNumber'] = substr($memberNumber, 0, 40);
+			}
+			$powerFactor = strtoupper(trim((string) ($item['powerFactor'] ?? '')));
+			if ($powerFactor === 'MAJOR' || $powerFactor === 'MINOR') {
+				$entry['powerFactor'] = $powerFactor;
+			}
+			$sanitized[] = $entry;
+		}
+		$this->classifications = array_slice($sanitized, 0, 50);
 	}
 }

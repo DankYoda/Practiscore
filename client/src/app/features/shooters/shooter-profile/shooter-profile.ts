@@ -22,6 +22,7 @@ import { GatheringService } from '../../gatherings/gathering.service';
 import { VideoService } from '../../profile/video.service';
 import { computeAlphaPercent } from '../../scores/leaderboard';
 import { ScoreService } from '../../scores/score.service';
+import { ClassificationCard } from '../classification-card/classification-card';
 import { publicShooterInitials, publicShooterName } from '../shooter-display';
 import { ShooterService } from '../shooter.service';
 import { ParsedVideo, parseVideoUrl } from '../video-embed';
@@ -48,6 +49,7 @@ export interface VideoCardItem {
     MatIconModule,
     ErrorMessage,
     LoadingSpinner,
+    ClassificationCard,
   ],
   templateUrl: './shooter-profile.html',
   styleUrl: './shooter-profile.css',

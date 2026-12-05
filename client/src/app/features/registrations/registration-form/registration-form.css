@@ -5,6 +5,58 @@
   max-width: 480px;
 }
 
+.registration-form__card-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  border-radius: var(--mac-radius-md);
+  background: var(--mac-bg-subtle);
+  border: 1px solid var(--mac-border);
+}
+
+.registration-form__card-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--mac-text-secondary);
+}
+
+.registration-form__card-label mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+}
+
+.registration-form__card-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.registration-form__card-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--mac-border);
+  background: var(--mac-bg-elevated);
+  color: var(--mac-text-primary);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.registration-form__card-pick--active {
+  border-color: var(--mac-accent);
+  background: var(--mac-accent-soft);
+  color: var(--mac-accent);
+}
+
 .registration-form__actions {
   display: flex;
   justify-content: flex-end;

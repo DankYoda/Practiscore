@@ -106,6 +106,45 @@ final class AccountTest extends ApiTestBase
 		self::assertSame('Carol B.', $public['publicDisplayName']);
 	}
 
+	public function testUserCanManageMultiDivisionClassifications(): void
+	{
+		$carol = $this->createUser('carol');
+
+		$patched = $this->request('PATCH', "/user/{$carol->getId()}", 'carol', [
+			'classifications' => [
+				[
+					'matchType' => 'USPSA',
+					'division' => 'Carry Optics',
+					'classification' => 'A',
+					'memberNumber' => 'A128490',
+					'powerFactor' => 'MINOR',
+				],
+				[
+					'matchType' => 'Steel Challenge',
+					'division' => 'RFPO',
+					'classification' => 'M',
+					'memberNumber' => 'A128490',
+				],
+				[
+					'matchType' => '',
+					'division' => 'Ignored Invalid',
+					'classification' => 'U',
+				],
+			],
+		]);
+		self::assertSame(200, $patched->getStatusCode());
+
+		$public = $this->request('GET', "/user/{$carol->getId()}/profile")->toArray();
+		self::assertCount(2, $public['classifications']);
+		self::assertSame('USPSA', $public['classifications'][0]['matchType']);
+		self::assertSame('Carry Optics', $public['classifications'][0]['division']);
+		self::assertSame('A', $public['classifications'][0]['classification']);
+		self::assertSame('A128490', $public['classifications'][0]['memberNumber']);
+		self::assertSame('MINOR', $public['classifications'][0]['powerFactor']);
+		self::assertSame('RFPO', $public['classifications'][1]['division']);
+		self::assertArrayNotHasKey('powerFactor', $public['classifications'][1]);
+	}
+
 	public function testRegisterForGatheringWithoutOptionalFields(): void
 	{
 		$this->createUser('carol');

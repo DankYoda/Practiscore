@@ -27,6 +27,15 @@ const PROFILE: UserPublicProfile = {
   ammo: '124gr 9mm',
   instagramHandle: 'alexmiller_co',
   bio: 'Carry Optics competitor.',
+  classifications: [
+    {
+      matchType: 'USPSA',
+      division: 'Carry Optics',
+      classification: 'A',
+      memberNumber: 'A128490',
+      powerFactor: 'MINOR',
+    },
+  ],
   homeClub: '/club/club-1',
 };
 
@@ -115,6 +124,9 @@ describe('ShooterProfile', () => {
 
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('Austin Practical Shooters');
+    expect(el.textContent).toContain('Classification Card');
+    expect(el.textContent).toContain('Carry Optics');
+    expect(el.textContent).toContain('#A128490');
     expect(el.textContent).toContain('November USPSA Club Match');
     expect(el.textContent).toContain('80.0% Alpha');
     expect(el.textContent).toContain('Stage 3 Field Course Run');
