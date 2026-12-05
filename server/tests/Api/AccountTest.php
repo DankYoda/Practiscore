@@ -88,6 +88,24 @@ final class AccountTest extends ApiTestBase
 		self::assertArrayNotHasKey('homeClub', $cleared->toArray());
 	}
 
+	public function testUserCanConfigurePublicAliasAndPrivacyPreferences(): void
+	{
+		$carol = $this->createUser('carol');
+
+		$patched = $this->request('PATCH', "/user/{$carol->getId()}", 'carol', [
+			'displayAlias' => 'Carol B.',
+			'useAliasPublicly' => true,
+			'hideGearPublicly' => true,
+		]);
+		self::assertSame(200, $patched->getStatusCode());
+
+		$public = $this->request('GET', "/user/{$carol->getId()}/profile")->toArray();
+		self::assertSame('Carol B.', $public['displayAlias']);
+		self::assertTrue($public['useAliasPublicly']);
+		self::assertTrue($public['hideGearPublicly']);
+		self::assertSame('Carol B.', $public['publicDisplayName']);
+	}
+
 	public function testRegisterForGatheringWithoutOptionalFields(): void
 	{
 		$this->createUser('carol');

@@ -83,7 +83,10 @@ const VIDEOS: Video[] = [
 ];
 
 describe('ShooterProfile', () => {
+  let profileData: UserPublicProfile;
+
   beforeEach(async () => {
+    profileData = PROFILE;
     await TestBed.configureTestingModule({
       imports: [ShooterProfile],
       providers: [
@@ -97,7 +100,7 @@ describe('ShooterProfile', () => {
           provide: AuthService,
           useValue: { isAuthenticated: signal(true).asReadonly() },
         },
-        { provide: ShooterService, useValue: { get: () => of(PROFILE) } },
+        { provide: ShooterService, useValue: { get: () => of(profileData) } },
         { provide: ClubService, useValue: { list: () => of(CLUBS) } },
         { provide: GatheringService, useValue: { list: () => of(GATHERINGS) } },
         { provide: ScoreService, useValue: { listForUserAtGathering: () => of(SCORES) } },
@@ -122,5 +125,23 @@ describe('ShooterProfile', () => {
     fixture.detectChanges();
 
     expect(el.querySelector('iframe')).toBeTruthy();
+  });
+
+  it('respects public alias and hides gear/bio when hideGearPublicly is true', () => {
+    profileData = {
+      ...PROFILE,
+      displayAlias: 'Alex M.',
+      useAliasPublicly: true,
+      hideGearPublicly: true,
+    };
+
+    const fixture = TestBed.createComponent(ShooterProfile);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('h1')?.textContent?.trim()).toBe('Alex M.');
+    expect(el.textContent).not.toContain('Walther Q5 Match SF');
+    expect(el.textContent).not.toContain('Carry Optics competitor.');
+    expect(el.textContent).toContain('This shooter keeps gear and bio details private.');
   });
 });

@@ -38,6 +38,7 @@ import { SquadBoard } from '../squad-board/squad-board';
 import { MatchBook } from '../match-book/match-book';
 import { RegistrationService } from '../../registrations/registration.service';
 import { ScoreService } from '../../scores/score.service';
+import { publicShooterName } from '../../shooters/shooter-display';
 import { ShooterService } from '../../shooters/shooter.service';
 
 @Component({
@@ -108,13 +109,11 @@ export class GatheringDetail implements OnInit {
   protected readonly shooterNames = computed<Record<string, string>>(() => {
     const map: Record<string, string> = {};
     for (const s of this.shooters()) {
-      const full = `${s.firstName} ${s.lastName}`.trim();
-      map[s.id] = full || `@${s.username}`;
+      map[s.id] = publicShooterName(s);
     }
     const me = this.auth.currentUser();
     if (me && !map[me.id]) {
-      const full = `${me.firstName} ${me.lastName}`.trim();
-      map[me.id] = full || `@${me.username}`;
+      map[me.id] = publicShooterName(me);
     }
     return map;
   });

@@ -118,4 +118,32 @@ describe('ProfileDetails', () => {
     expect(resendVerificationEmail).toHaveBeenCalledWith('u-1');
     expect(el.textContent).toContain('Verification email sent');
   });
+
+  it('previews public alias and patches privacy settings on submit', () => {
+    const fixture = TestBed.createComponent(ProfileDetails);
+    fixture.detectChanges();
+
+    (
+      fixture.componentInstance as unknown as {
+        privacyForm: { patchValue(v: object): void };
+        savePrivacy(): void;
+      }
+    ).privacyForm.patchValue({
+      displayAlias: 'Alex M.',
+      useAliasPublicly: true,
+      hideGearPublicly: true,
+    });
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Shown as Alex M.');
+
+    (fixture.componentInstance as unknown as { savePrivacy(): void }).savePrivacy();
+
+    expect(patch).toHaveBeenCalledWith('u-1', {
+      displayAlias: 'Alex M.',
+      useAliasPublicly: true,
+      hideGearPublicly: true,
+    });
+  });
 });

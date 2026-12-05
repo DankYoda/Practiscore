@@ -64,6 +64,61 @@
   <section class="mac-form-card">
     <div class="profile-details__email-head">
       <div>
+        <h2 class="mac-form-section-title">Privacy &amp; Public Display</h2>
+        <p class="mac-form-section-desc">
+          Control how your name and gear appear on rosters, squad boards, leaderboards, and your public profile.
+        </p>
+      </div>
+      <span class="mac-pill">
+        <mat-icon>visibility</mat-icon>
+        Shown as {{ previewPublicName() }}
+      </span>
+    </div>
+
+    @if (privacyError()) {
+      <app-error-message [error]="privacyError()!"></app-error-message>
+    }
+
+    <form [formGroup]="privacyForm" (ngSubmit)="savePrivacy()" class="profile-details__privacy-form">
+      <div class="profile-details__toggle-row">
+        <mat-slide-toggle formControlName="useAliasPublicly">
+          Use public alias instead of full name
+        </mat-slide-toggle>
+        <p class="profile-details__hint">
+          Your real name stays on your account for match check-in, while public pages show your alias or &#64;username.
+        </p>
+      </div>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Public alias</mat-label>
+        <input matInput formControlName="displayAlias" maxlength="80" placeholder="e.g. Alex M. or ApexShooter" />
+        <mat-hint>Leave blank to display &#64;{{ auth.currentUser()?.username }} when alias mode is on.</mat-hint>
+      </mat-form-field>
+
+      <div class="profile-details__toggle-row">
+        <mat-slide-toggle formControlName="hideGearPublicly">
+          Hide gear, Instagram handle, and bio on public profile
+        </mat-slide-toggle>
+        <p class="profile-details__hint">
+          Keeps your guns, optics, ammo, social handle, and bio private while still showing your match history.
+        </p>
+      </div>
+
+      <div class="profile-details__actions">
+        <button
+          mat-flat-button
+          type="submit"
+          [disabled]="privacyForm.invalid || savingPrivacy()"
+        >
+          Save privacy settings
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="mac-form-card">
+    <div class="profile-details__email-head">
+      <div>
         <h2 class="mac-form-section-title">Email Address</h2>
         <p class="mac-form-section-desc">Used for match confirmations and account verification.</p>
       </div>

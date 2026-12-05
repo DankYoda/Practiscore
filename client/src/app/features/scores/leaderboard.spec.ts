@@ -137,4 +137,21 @@ describe('leaderboard helpers', () => {
     );
     expect(byName.map((r) => r.shooterName)).toEqual(['Marcus Vega', 'Sarah Chen']);
   });
+
+  it('uses public alias on leaderboard rows when useAliasPublicly is enabled', () => {
+    const aliasedShooters: UserPublicProfile[] = [
+      { ...SHOOTERS[0], displayAlias: 'Sarah C.', useAliasPublicly: true },
+      SHOOTERS[1],
+    ];
+    const rows = buildLeaderboard(
+      SCORES,
+      REGISTRATIONS,
+      aliasedShooters,
+      { search: '', division: null, classification: null, categoryBit: null },
+      'points',
+      'desc',
+    );
+    expect(rows[0].shooterName).toBe('Sarah C.');
+    expect(rows[1].shooterName).toBe('Marcus Vega');
+  });
 });

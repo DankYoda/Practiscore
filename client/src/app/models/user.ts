@@ -15,6 +15,10 @@ export interface User {
   ammo: string;
   instagramHandle: string;
   bio: string;
+  displayAlias?: string | null;
+  useAliasPublicly?: boolean;
+  hideGearPublicly?: boolean;
+  publicDisplayName?: string;
   homeClub: Iri | Club | null;
   managedClub: Iri | Club | null;
   followedClubs?: Array<Iri | Club>;
@@ -33,6 +37,10 @@ export interface UserPublicProfile {
   ammo: string;
   instagramHandle: string;
   bio: string;
+  displayAlias?: string | null;
+  useAliasPublicly?: boolean;
+  hideGearPublicly?: boolean;
+  publicDisplayName?: string;
   homeClub: Iri | Club | null;
 }
 
@@ -46,6 +54,9 @@ export interface UserPatchInput {
   ammo?: string;
   instagramHandle?: string;
   bio?: string;
+  displayAlias?: string | null;
+  useAliasPublicly?: boolean;
+  hideGearPublicly?: boolean;
   homeClub?: Iri | null;
 }
 

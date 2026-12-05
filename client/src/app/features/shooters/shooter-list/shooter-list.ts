@@ -10,6 +10,7 @@ import { ApiError, toApiError } from '../../../core/api/http-error';
 import { ErrorMessage } from '../../../core/ui/error-message/error-message';
 import { LoadingSpinner } from '../../../core/ui/loading-spinner/loading-spinner';
 import { UserPublicProfile } from '../../../models/user';
+import { publicShooterInitials, publicShooterName } from '../shooter-display';
 import { ShooterService } from '../shooter.service';
 
 @Component({
@@ -37,6 +38,9 @@ export class ShooterList implements OnInit {
 
   protected readonly search = signal('');
 
+  protected readonly publicName = publicShooterName;
+  protected readonly publicInitials = publicShooterInitials;
+
   protected readonly filtered = computed(() => {
     const search = this.search().trim().toLowerCase();
     return this.shooters()
@@ -44,9 +48,9 @@ export class ShooterList implements OnInit {
         (s) =>
           !search ||
           s.username.toLowerCase().includes(search) ||
-          `${s.firstName} ${s.lastName}`.toLowerCase().includes(search),
+          publicShooterName(s).toLowerCase().includes(search),
       )
-      .sort((a, b) => a.username.localeCompare(b.username));
+      .sort((a, b) => publicShooterName(a).localeCompare(publicShooterName(b)));
   });
 
   ngOnInit(): void {

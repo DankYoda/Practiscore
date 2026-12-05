@@ -2,6 +2,7 @@ import { relationId } from '../../core/api/json-ld';
 import { Registration } from '../../models/registration';
 import { Score } from '../../models/score';
 import { UserPublicProfile } from '../../models/user';
+import { publicShooterName } from '../shooters/shooter-display';
 
 export interface CategoryOption {
   bit: number;
@@ -89,8 +90,7 @@ export function buildLeaderboard(
 
   const nameByUser = new Map<string, string>();
   for (const s of shooters) {
-    const full = `${s.firstName} ${s.lastName}`.trim();
-    nameByUser.set(s.id, full || `@${s.username}`);
+    nameByUser.set(s.id, publicShooterName(s));
   }
 
   const search = filters.search.trim().toLowerCase();

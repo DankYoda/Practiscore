@@ -22,6 +22,7 @@ import { GatheringService } from '../../gatherings/gathering.service';
 import { VideoService } from '../../profile/video.service';
 import { computeAlphaPercent } from '../../scores/leaderboard';
 import { ScoreService } from '../../scores/score.service';
+import { publicShooterInitials, publicShooterName } from '../shooter-display';
 import { ShooterService } from '../shooter.service';
 import { ParsedVideo, parseVideoUrl } from '../video-embed';
 
@@ -53,6 +54,8 @@ export interface VideoCardItem {
 })
 export class ShooterProfile implements OnInit {
   protected readonly dateTimezone = API_DATE_TIMEZONE;
+  protected readonly publicName = publicShooterName;
+  protected readonly publicInitials = publicShooterInitials;
 
   private readonly route = inject(ActivatedRoute);
   private readonly sanitizer = inject(DomSanitizer);

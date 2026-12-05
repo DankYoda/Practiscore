@@ -7,6 +7,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ApiError, toApiError } from '../../../core/api/http-error';
@@ -14,6 +15,7 @@ import { relationId } from '../../../core/api/json-ld';
 import { ErrorMessage } from '../../../core/ui/error-message/error-message';
 import { Club } from '../../../models/club';
 import { ClubService } from '../../clubs/club.service';
+import { publicShooterName } from '../../shooters/shooter-display';
 import { UserProfileService } from '../user-profile.service';
 
 @Component({
@@ -26,6 +28,7 @@ import { UserProfileService } from '../user-profile.service';
     MatButtonModule,
     MatCardModule,
     MatIconModule,
+    MatSlideToggleModule,
     ErrorMessage,
   ],
   templateUrl: './profile-details.html',
@@ -42,6 +45,9 @@ export class ProfileDetails implements OnInit {
 
   protected readonly savingDetails = signal(false);
   protected readonly detailsError = signal<ApiError | null>(null);
+
+  protected readonly savingPrivacy = signal(false);
+  protected readonly privacyError = signal<ApiError | null>(null);
 
   protected readonly savingEmail = signal(false);
   protected readonly emailError = signal<ApiError | null>(null);
@@ -62,6 +68,12 @@ export class ProfileDetails implements OnInit {
     ammo: this.fb.nonNullable.control(''),
     instagramHandle: this.fb.nonNullable.control(''),
     bio: this.fb.nonNullable.control(''),
+  });
+
+  protected readonly privacyForm = this.fb.nonNullable.group({
+    displayAlias: ['', Validators.maxLength(80)],
+    useAliasPublicly: [false],
+    hideGearPublicly: [false],
   });
 
   protected readonly emailForm = this.fb.nonNullable.group({
@@ -96,6 +108,11 @@ export class ProfileDetails implements OnInit {
       instagramHandle: user.instagramHandle,
       bio: user.bio,
     });
+    this.privacyForm.setValue({
+      displayAlias: user.displayAlias ?? '',
+      useAliasPublicly: user.useAliasPublicly ?? false,
+      hideGearPublicly: user.hideGearPublicly ?? false,
+    });
     this.emailForm.setValue({ email: user.email });
   }
 
@@ -121,6 +138,46 @@ export class ProfileDetails implements OnInit {
         error: (err) => {
           this.detailsError.set(toApiError(err));
           this.savingDetails.set(false);
+        },
+      });
+  }
+
+  protected previewPublicName(): string {
+    const user = this.auth.currentUser();
+    const { firstName, lastName } = this.detailsForm.getRawValue();
+    const { displayAlias, useAliasPublicly } = this.privacyForm.getRawValue();
+    return publicShooterName({
+      firstName,
+      lastName,
+      username: user?.username ?? 'shooter',
+      displayAlias: displayAlias.trim() || null,
+      useAliasPublicly,
+    });
+  }
+
+  savePrivacy(): void {
+    const userId = this.auth.currentUser()?.id;
+    if (this.privacyForm.invalid || !userId) {
+      return;
+    }
+    this.savingPrivacy.set(true);
+    this.privacyError.set(null);
+    const { displayAlias, useAliasPublicly, hideGearPublicly } = this.privacyForm.getRawValue();
+    this.userProfileService
+      .patch(userId, {
+        displayAlias: displayAlias.trim() || null,
+        useAliasPublicly,
+        hideGearPublicly,
+      })
+      .subscribe({
+        next: () => {
+          this.auth.refreshSession().subscribe();
+          this.savingPrivacy.set(false);
+          this.snackBar.open('Privacy settings updated', 'Dismiss', { duration: 3000 });
+        },
+        error: (err) => {
+          this.privacyError.set(toApiError(err));
+          this.savingPrivacy.set(false);
         },
       });
   }

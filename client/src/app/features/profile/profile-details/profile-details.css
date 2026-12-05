@@ -56,6 +56,24 @@
   color: var(--mac-text-secondary);
 }
 
+.profile-details__privacy-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.profile-details__toggle-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.profile-details__hint {
+  font-size: 0.8rem;
+  color: var(--mac-text-secondary);
+  margin-left: 2px;
+}
+
 @media (max-width: 560px) {
   .profile-details__form {
     grid-template-columns: 1fr;

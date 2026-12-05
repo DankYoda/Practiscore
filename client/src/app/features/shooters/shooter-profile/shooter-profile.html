@@ -10,10 +10,10 @@
 } @else if (profile(); as p) {
   <div class="mac-surface mac-surface--padded shooter-profile__hero">
     <span class="mac-avatar mac-avatar--lg" aria-hidden="true">
-      {{ (p.firstName.charAt(0) + p.lastName.charAt(0) || p.username.slice(0, 2)).toUpperCase() }}
+      {{ publicInitials(p) }}
     </span>
     <div class="shooter-profile__identity">
-      <h1>{{ p.firstName }} {{ p.lastName }}</h1>
+      <h1>{{ publicName(p) }}</h1>
       <p class="shooter-profile__username">&#64;{{ p.username }}</p>
       <div class="shooter-profile__badges">
         @if (p.titles) {
@@ -45,37 +45,41 @@
         </span>
       </div>
     }
-    @if (p.guns) {
-      <div class="shooter-profile__row">
-        <span class="shooter-profile__label">Guns</span>
-        <span class="shooter-profile__value">{{ p.guns }}</span>
-      </div>
+    @if (!p.hideGearPublicly) {
+      @if (p.guns) {
+        <div class="shooter-profile__row">
+          <span class="shooter-profile__label">Guns</span>
+          <span class="shooter-profile__value">{{ p.guns }}</span>
+        </div>
+      }
+      @if (p.optics) {
+        <div class="shooter-profile__row">
+          <span class="shooter-profile__label">Optics</span>
+          <span class="shooter-profile__value">{{ p.optics }}</span>
+        </div>
+      }
+      @if (p.ammo) {
+        <div class="shooter-profile__row">
+          <span class="shooter-profile__label">Ammo</span>
+          <span class="shooter-profile__value">{{ p.ammo }}</span>
+        </div>
+      }
+      @if (p.instagramHandle) {
+        <div class="shooter-profile__row">
+          <span class="shooter-profile__label">Instagram</span>
+          <span class="shooter-profile__value">&#64;{{ p.instagramHandle }}</span>
+        </div>
+      }
+      @if (p.bio) {
+        <div class="shooter-profile__row shooter-profile__row--stacked">
+          <span class="shooter-profile__label">Bio</span>
+          <p class="shooter-profile__bio">{{ p.bio }}</p>
+        </div>
+      }
+    } @else {
+      <div class="shooter-profile__empty">This shooter keeps gear and bio details private.</div>
     }
-    @if (p.optics) {
-      <div class="shooter-profile__row">
-        <span class="shooter-profile__label">Optics</span>
-        <span class="shooter-profile__value">{{ p.optics }}</span>
-      </div>
-    }
-    @if (p.ammo) {
-      <div class="shooter-profile__row">
-        <span class="shooter-profile__label">Ammo</span>
-        <span class="shooter-profile__value">{{ p.ammo }}</span>
-      </div>
-    }
-    @if (p.instagramHandle) {
-      <div class="shooter-profile__row">
-        <span class="shooter-profile__label">Instagram</span>
-        <span class="shooter-profile__value">&#64;{{ p.instagramHandle }}</span>
-      </div>
-    }
-    @if (p.bio) {
-      <div class="shooter-profile__row shooter-profile__row--stacked">
-        <span class="shooter-profile__label">Bio</span>
-        <p class="shooter-profile__bio">{{ p.bio }}</p>
-      </div>
-    }
-    @if (!p.homeClub && !p.guns && !p.optics && !p.ammo && !p.instagramHandle && !p.bio) {
+    @if (!p.hideGearPublicly && !p.homeClub && !p.guns && !p.optics && !p.ammo && !p.instagramHandle && !p.bio) {
       <div class="shooter-profile__empty">No additional profile details listed yet.</div>
     }
   </div>

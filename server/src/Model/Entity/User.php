@@ -255,6 +255,15 @@ class User implements UserInterface, PasswordUpgraderInterface, PasswordAuthenti
 	    'user:patch:write',
     ])]
     private string $bio = '';
+	#[ORM\Column(length: 80, nullable: true)]
+	#[Groups(['user:default:read', 'user:public:read', 'user:patch:write'])]
+	private ?string $displayAlias = null;
+	#[ORM\Column(options: ['default' => false])]
+	#[Groups(['user:default:read', 'user:public:read', 'user:patch:write'])]
+	private bool $useAliasPublicly = false;
+	#[ORM\Column(options: ['default' => false])]
+	#[Groups(['user:default:read', 'user:public:read', 'user:patch:write'])]
+	private bool $hideGearPublicly = false;
 	#[ORM\Column]
 	#[Groups(['user:default:read'])]
 	private int $admin = 0;
@@ -446,6 +455,47 @@ class User implements UserInterface, PasswordUpgraderInterface, PasswordAuthenti
 	public function setBio(string $bio): void
 	{
 		$this->bio = $bio;
+	}
+
+	public function getDisplayAlias(): ?string
+	{
+		return $this->displayAlias;
+	}
+
+	public function setDisplayAlias(?string $displayAlias): void
+	{
+		$this->displayAlias = $displayAlias;
+	}
+
+	public function isUseAliasPublicly(): bool
+	{
+		return $this->useAliasPublicly;
+	}
+
+	public function setUseAliasPublicly(bool $useAliasPublicly): void
+	{
+		$this->useAliasPublicly = $useAliasPublicly;
+	}
+
+	public function isHideGearPublicly(): bool
+	{
+		return $this->hideGearPublicly;
+	}
+
+	public function setHideGearPublicly(bool $hideGearPublicly): void
+	{
+		$this->hideGearPublicly = $hideGearPublicly;
+	}
+
+	#[Groups(['user:default:read', 'user:public:read'])]
+	public function getPublicDisplayName(): string
+	{
+		if ($this->useAliasPublicly) {
+			$alias = trim((string) $this->displayAlias);
+			return $alias !== '' ? $alias : '@' . $this->username;
+		}
+		$full = trim($this->firstName . ' ' . $this->lastName);
+		return $full !== '' ? $full : '@' . $this->username;
 	}
 	
 	public function isAdmin(): int
