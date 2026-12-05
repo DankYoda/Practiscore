@@ -32,6 +32,30 @@
   flex: 1 1 210px;
 }
 
+.profile-details__email-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.profile-details__verify-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--mac-divider);
+}
+
+.profile-details__verify-note {
+  font-size: 0.84rem;
+  color: var(--mac-text-secondary);
+}
+
 @media (max-width: 560px) {
   .profile-details__form {
     grid-template-columns: 1fr;

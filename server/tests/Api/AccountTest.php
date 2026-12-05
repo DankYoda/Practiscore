@@ -70,6 +70,24 @@ final class AccountTest extends ApiTestBase
 		self::assertSame($club->getId(), $this->reload(User::class, $user->getId())->getHomeClub()->getId());
 	}
 
+	public function testUserCanSetAndClearHomeClubViaPatch(): void
+	{
+		$club = $this->createClub('Home Range');
+		$carol = $this->createUser('carol');
+
+		$set = $this->request('PATCH', "/user/{$carol->getId()}", 'carol', [
+			'homeClub' => "/club/{$club->getId()}",
+		]);
+		self::assertSame(200, $set->getStatusCode());
+		self::assertSame($club->getId(), $set->toArray()['homeClub']['id']);
+
+		$cleared = $this->request('PATCH', "/user/{$carol->getId()}", 'carol', [
+			'homeClub' => null,
+		]);
+		self::assertSame(200, $cleared->getStatusCode());
+		self::assertArrayNotHasKey('homeClub', $cleared->toArray());
+	}
+
 	public function testRegisterForGatheringWithoutOptionalFields(): void
 	{
 		$this->createUser('carol');

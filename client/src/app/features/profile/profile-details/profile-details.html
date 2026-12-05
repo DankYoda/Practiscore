@@ -16,6 +16,15 @@
         <mat-label>Last name</mat-label>
         <input matInput formControlName="lastName" />
       </mat-form-field>
+      <mat-form-field appearance="outline" class="profile-details__full">
+        <mat-label>Home club</mat-label>
+        <mat-select formControlName="homeClubId">
+          <mat-option [value]="null">No home club</mat-option>
+          @for (club of clubs(); track club.id) {
+            <mat-option [value]="club.id">{{ club.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>Titles</mat-label>
         <input matInput formControlName="titles" />
@@ -53,11 +62,32 @@
   </section>
 
   <section class="mac-form-card">
-    <h2 class="mac-form-section-title">Email Address</h2>
-    <p class="mac-form-section-desc">Used for match confirmations and account verification.</p>
+    <div class="profile-details__email-head">
+      <div>
+        <h2 class="mac-form-section-title">Email Address</h2>
+        <p class="mac-form-section-desc">Used for match confirmations and account verification.</p>
+      </div>
+
+      @if (auth.currentUser(); as user) {
+        @if (user.emailVerified) {
+          <span class="mac-pill mac-pill--green">
+            <mat-icon>verified</mat-icon>
+            Verified
+          </span>
+        } @else {
+          <span class="mac-pill mac-pill--orange">
+            <mat-icon>mark_email_unread</mat-icon>
+            Unverified
+          </span>
+        }
+      }
+    </div>
 
     @if (emailError()) {
       <app-error-message [error]="emailError()!"></app-error-message>
+    }
+    @if (verifyError()) {
+      <app-error-message [error]="verifyError()!"></app-error-message>
     }
 
     <form [formGroup]="emailForm" (ngSubmit)="saveEmail()" class="profile-details__inline-form">
@@ -69,6 +99,28 @@
         Update email
       </button>
     </form>
+
+    @if (auth.currentUser(); as user) {
+      @if (!user.emailVerified) {
+        <div class="profile-details__verify-row">
+          <span class="profile-details__verify-note">
+            @if (verifySent()) {
+              Verification email sent — check your inbox for the link.
+            } @else {
+              Didn't receive your verification email?
+            }
+          </span>
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="resendingVerify() || verifySent()"
+            (click)="resendVerification()"
+          >
+            {{ verifySent() ? 'Sent' : resendingVerify() ? 'Sending…' : 'Resend verification email' }}
+          </button>
+        </div>
+      }
+    }
   </section>
 
   <section class="mac-form-card">

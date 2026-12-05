@@ -272,7 +272,7 @@ class User implements UserInterface, PasswordUpgraderInterface, PasswordAuthenti
 	
 	#[ManyToOne(targetEntity: Club::class)]
 	#[JoinColumn(name: 'id_home_club', referencedColumnName: 'id', nullable: true)]
-	#[Groups(['user:default:read', 'user:public:read'])]
+	#[Groups(['user:default:read', 'user:public:read', 'user:patch:write'])]
 	private ?Club $homeClub = null;
 	#[OneToOne(targetEntity: Club::class)]
 	#[JoinColumn(name: 'id_managed_club', referencedColumnName: 'id', nullable: true)]

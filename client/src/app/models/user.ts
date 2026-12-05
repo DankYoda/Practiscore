@@ -46,6 +46,7 @@ export interface UserPatchInput {
   ammo?: string;
   instagramHandle?: string;
   bio?: string;
+  homeClub?: Iri | null;
 }
 
 export interface UserRegistrationDetails {

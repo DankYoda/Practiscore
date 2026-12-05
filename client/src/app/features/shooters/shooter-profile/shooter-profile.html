@@ -29,7 +29,7 @@
       <div class="shooter-profile__row">
         <span class="shooter-profile__label">Home club</span>
         <span class="shooter-profile__value">
-          <a [routerLink]="['/clubs', relationId(p.homeClub)]">{{ relationId(p.homeClub) }}</a>
+          <a [routerLink]="['/clubs', relationId(p.homeClub)]">{{ homeClubName() }}</a>
         </span>
       </div>
     }
