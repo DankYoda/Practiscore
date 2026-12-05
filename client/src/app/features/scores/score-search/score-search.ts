@@ -7,6 +7,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatListModule } from '@angular/material/list';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
+import { API_DATE_TIMEZONE } from '../../../core/api/api-date';
 import { ApiError, toApiError } from '../../../core/api/http-error';
 import { ErrorMessage } from '../../../core/ui/error-message/error-message';
 import { LoadingSpinner } from '../../../core/ui/loading-spinner/loading-spinner';
@@ -31,6 +32,8 @@ import { GatheringService } from '../../gatherings/gathering.service';
   styleUrl: './score-search.css',
 })
 export class ScoreSearch implements OnInit {
+  /** Match dates are UTC calendar days; see api-date.ts. */
+  protected readonly dateTimezone = API_DATE_TIMEZONE;
   private readonly gatheringService = inject(GatheringService);
 
   protected readonly gatherings = signal<Gathering[]>([]);

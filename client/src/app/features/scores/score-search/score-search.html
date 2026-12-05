@@ -56,7 +56,7 @@
           <span class="score-search__meta">{{ g.city }}, {{ g.state }} &middot; {{ g.matchType }}</span>
         </div>
         <div class="score-search__right">
-          <span class="mac-pill mac-tabular">{{ g.startDate | date: 'mediumDate' }}</span>
+          <span class="mac-pill mac-tabular">{{ g.startDate | date: 'mediumDate' : dateTimezone }}</span>
           <mat-icon class="score-search__chevron">chevron_right</mat-icon>
         </div>
       </a>

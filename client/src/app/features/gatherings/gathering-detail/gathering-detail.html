@@ -26,7 +26,7 @@
           </div>
           <div class="gathering-detail__info-row mac-tabular">
             <mat-icon>calendar_today</mat-icon>
-            <span>{{ g.startDate | date: 'medium' }} &ndash; {{ g.endDate | date: 'medium' }}</span>
+            <span>{{ g.startDate | date: 'mediumDate' : dateTimezone }} &ndash; {{ g.endDate | date: 'mediumDate' : dateTimezone }}</span>
           </div>
           @if (clubId()) {
             <div class="gathering-detail__info-row">

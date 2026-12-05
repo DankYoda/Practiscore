@@ -7,6 +7,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
 import { AuthService } from '../../../core/auth/auth.service';
+import { API_DATE_TIMEZONE } from '../../../core/api/api-date';
 import { ApiError, toApiError } from '../../../core/api/http-error';
 import { ErrorMessage } from '../../../core/ui/error-message/error-message';
 import { LoadingSpinner } from '../../../core/ui/loading-spinner/loading-spinner';
@@ -35,6 +36,8 @@ import { ScoreService } from '../../scores/score.service';
   styleUrl: './gathering-detail.css',
 })
 export class GatheringDetail implements OnInit {
+  /** Match dates are UTC calendar days; see api-date.ts. */
+  protected readonly dateTimezone = API_DATE_TIMEZONE;
   private readonly route = inject(ActivatedRoute);
   private readonly gatheringService = inject(GatheringService);
   private readonly registrationService = inject(RegistrationService);
