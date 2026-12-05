@@ -18,6 +18,11 @@ export interface Gathering {
   squadCapacity?: number | null;
   roundCount?: number | null;
   matchLevel?: string | null;
+  checkInTime?: string | null;
+  gearList?: string | null;
+  rangeRules?: string | null;
+  matchBookUrl?: string | null;
+  stageBriefings?: string | null;
   registrationCount?: number;
   waiver: string;
   eventType: string;
@@ -41,6 +46,11 @@ export interface GatheringWriteInput {
   squadCapacity?: number | null;
   roundCount?: number | null;
   matchLevel?: string | null;
+  checkInTime?: string | null;
+  gearList?: string | null;
+  rangeRules?: string | null;
+  matchBookUrl?: string | null;
+  stageBriefings?: string | null;
   waiver: string;
   eventType: string;
   matchType: string;

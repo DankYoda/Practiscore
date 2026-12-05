@@ -10,6 +10,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
+import { MatTabsModule } from '@angular/material/tabs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { API_DATE_TIMEZONE } from '../../../core/api/api-date';
 import { ApiError, toApiError } from '../../../core/api/http-error';
@@ -32,6 +33,7 @@ import {
   isRegistrationOpen,
 } from '../gathering-discovery';
 import { SquadBoard } from '../squad-board/squad-board';
+import { MatchBook } from '../match-book/match-book';
 import { RegistrationService } from '../../registrations/registration.service';
 import { ScoreService } from '../../scores/score.service';
 import { ShooterService } from '../../shooters/shooter.service';
@@ -50,9 +52,11 @@ import { ShooterService } from '../../shooters/shooter.service';
     MatSelectModule,
     MatIconModule,
     MatTableModule,
+    MatTabsModule,
     ErrorMessage,
     LoadingSpinner,
     SquadBoard,
+    MatchBook,
   ],
   templateUrl: './gathering-detail.html',
   styleUrl: './gathering-detail.css',

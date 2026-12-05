@@ -173,3 +173,11 @@
 .gathering-detail__unassigned {
   color: var(--mac-text-tertiary);
 }
+
+.gathering-detail__tab-body {
+  padding-top: 16px;
+}
+
+.gathering-detail__tab-body > .mac-section-header:first-child {
+  margin-top: 4px;
+}

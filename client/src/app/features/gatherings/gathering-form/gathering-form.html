@@ -140,6 +140,65 @@
       </mat-form-field>
     </section>
 
+    <section class="mac-form-card">
+      <h2 class="mac-form-section-title">Pre-Match Info &amp; Match Book</h2>
+      <p class="mac-form-section-desc">
+        Help shooters and students show up prepared. Put one item per line for gear, rules, and
+        briefings.
+      </p>
+
+      <div class="gathering-form__grid">
+        <mat-form-field appearance="outline" class="gathering-form__full">
+          <mat-label>Check-in &amp; schedule</mat-label>
+          <input
+            matInput
+            formControlName="checkInTime"
+            placeholder="e.g. 8:00 AM check-in · 8:45 AM shooters meeting · 9:00 AM hammer down"
+          />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="gathering-form__full">
+          <mat-label>Match Book / Stage Diagrams URL</mat-label>
+          <input
+            matInput
+            type="url"
+            formControlName="matchBookUrl"
+            placeholder="https://example.com/matchbook.pdf"
+          />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="gathering-form__full">
+          <mat-label>Gear checklist (one item per line)</mat-label>
+          <textarea
+            matInput
+            formControlName="gearList"
+            rows="4"
+            placeholder="Eye & ear protection&#10;Holster & 4 magazines&#10;200 rounds of ammo"
+          ></textarea>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="gathering-form__full">
+          <mat-label>Range rules &amp; safety notes (one per line)</mat-label>
+          <textarea
+            matInput
+            formControlName="rangeRules"
+            rows="3"
+            placeholder="Cold range — arrive unloaded and cased.&#10;No ammo handling in Safety Areas."
+          ></textarea>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="gathering-form__full">
+          <mat-label>Stage briefings / class syllabus (one per line)</mat-label>
+          <textarea
+            matInput
+            formControlName="stageBriefings"
+            rows="4"
+            placeholder="Stage 1 — Fast Draw (24 rds): Start toes on X, engage all targets as visible."
+          ></textarea>
+        </mat-form-field>
+      </div>
+    </section>
+
     <div class="gathering-form__actions">
       <a mat-stroked-button [routerLink]="editingId ? ['/matches', editingId] : ['/matches']">
         Cancel

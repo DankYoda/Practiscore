@@ -1,0 +1,118 @@
+.mb {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 16px;
+}
+
+.mb__cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 16px;
+}
+
+.mb__card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mb__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mb__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mac-text-primary);
+}
+
+.mb__title mat-icon {
+  font-size: 19px;
+  width: 19px;
+  height: 19px;
+  color: var(--mac-accent);
+}
+
+.mb__head-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mb__reset {
+  height: 28px !important;
+  padding: 0 10px !important;
+  font-size: 0.78rem !important;
+}
+
+.mb__lead {
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: var(--mac-text-primary);
+}
+
+.mb__note {
+  font-size: 0.84rem;
+  color: var(--mac-text-secondary);
+}
+
+.mb__checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mb__check-item {
+  font-size: 0.86rem;
+}
+
+.mb__check-item--done {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+
+.mb__rules {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--mac-text-secondary);
+}
+
+.mb__briefings {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mb__brief-item {
+  padding: 12px 14px;
+  border-radius: var(--mac-radius-md);
+  background: var(--mac-bg-surface-secondary);
+  border: 1px solid var(--mac-divider);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mb__brief-head {
+  font-size: 0.88rem;
+  color: var(--mac-text-primary);
+}
+
+.mb__brief-body,
+.mb__waiver {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--mac-text-secondary);
+  white-space: pre-line;
+}

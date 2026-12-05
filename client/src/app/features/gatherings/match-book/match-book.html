@@ -1,0 +1,133 @@
+@if (!hasAnyContent()) {
+  <div class="mac-empty-state">
+    <div class="mac-empty-state__icon">
+      <mat-icon>menu_book</mat-icon>
+    </div>
+    <p class="mac-empty-state__title">No pre-match info posted yet</p>
+    <p class="mac-empty-state__body">
+      Check-in times, gear checklists, range rules, and stage briefings will appear here once added
+      by the host club.
+    </p>
+  </div>
+} @else {
+  <div class="mb">
+    @if (gathering().checkInTime || gathering().matchBookUrl || gathering().roundCount) {
+      <section class="mac-surface mac-surface--padded mb__card">
+        <div class="mb__head">
+          <div class="mb__title">
+            <mat-icon>schedule</mat-icon>
+            <h3>Match Day Schedule &amp; Brief</h3>
+          </div>
+          @if (gathering().matchBookUrl; as url) {
+            <a mat-stroked-button [href]="url" target="_blank" rel="noopener">
+              <mat-icon>picture_as_pdf</mat-icon>
+              Match Book PDF
+            </a>
+          }
+        </div>
+
+        @if (gathering().checkInTime) {
+          <p class="mb__lead">{{ gathering().checkInTime }}</p>
+        }
+
+        @if (gathering().roundCount) {
+          <p class="mb__note mac-tabular">
+            Plan for at least <strong>{{ gathering().roundCount }} rounds</strong> (bring extra for
+            reshoots or chronograph).
+          </p>
+        }
+      </section>
+    }
+
+    <div class="mb__cols">
+      @if (gearItems().length > 0) {
+        <section class="mac-surface mac-surface--padded mb__card">
+          <div class="mb__head">
+            <div class="mb__title">
+              <mat-icon>backpack</mat-icon>
+              <h3>Gear Checklist</h3>
+            </div>
+            <div class="mb__head-right">
+              <span
+                class="mac-pill mac-tabular"
+                [class.mac-pill--green]="packedCount() === gearItems().length"
+              >
+                {{ packedCount() }} / {{ gearItems().length }} packed
+              </span>
+              @if (packedCount() > 0) {
+                <button mat-button type="button" class="mb__reset" (click)="resetChecklist()">
+                  Reset
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="mb__checklist">
+            @for (item of gearItems(); track item) {
+              <mat-checkbox
+                [checked]="isPacked(item)"
+                (change)="togglePacked(item)"
+                class="mb__check-item"
+                [class.mb__check-item--done]="isPacked(item)"
+              >
+                {{ item }}
+              </mat-checkbox>
+            }
+          </div>
+        </section>
+      }
+
+      @if (ruleItems().length > 0) {
+        <section class="mac-surface mac-surface--padded mb__card">
+          <div class="mb__head">
+            <div class="mb__title">
+              <mat-icon>gavel</mat-icon>
+              <h3>Range Rules &amp; Safety</h3>
+            </div>
+          </div>
+
+          <ul class="mb__rules">
+            @for (rule of ruleItems(); track rule) {
+              <li>{{ rule }}</li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+
+    @if (briefings().length > 0) {
+      <section class="mac-surface mac-surface--padded mb__card">
+        <div class="mb__head">
+          <div class="mb__title">
+            <mat-icon>menu_book</mat-icon>
+            <h3>{{ briefingsTitle() }}</h3>
+          </div>
+          <span class="mac-pill mac-tabular">{{ briefings().length }}</span>
+        </div>
+
+        <div class="mb__briefings">
+          @for (entry of briefings(); track $index) {
+            <div class="mb__brief-item">
+              @if (entry.heading) {
+                <strong class="mb__brief-head">{{ entry.heading }}</strong>
+              }
+              <p class="mb__brief-body">{{ entry.body }}</p>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    @if (gathering().waiver) {
+      <section class="mac-surface mac-surface--padded mb__card">
+        <div class="mb__head">
+          <div class="mb__title">
+            <mat-icon>description</mat-icon>
+            <h3>Waiver &amp; Notes</h3>
+          </div>
+        </div>
+        <p class="mb__waiver">{{ gathering().waiver }}</p>
+      </section>
+    }
+  </div>
+}

@@ -99,6 +99,17 @@ class Gathering
 	private ?int $roundCount = null;
 	#[ORM\Column(length: 50, nullable: true)]
 	private ?string $matchLevel = null;
+	#[ORM\Column(length: 100, nullable: true)]
+	private ?string $checkInTime = null;
+	#[ORM\Column(type: Types::TEXT, nullable: true)]
+	private ?string $gearList = null;
+	#[ORM\Column(type: Types::TEXT, nullable: true)]
+	private ?string $rangeRules = null;
+	#[ORM\Column(length: 500, nullable: true)]
+	#[Assert\Url]
+	private ?string $matchBookUrl = null;
+	#[ORM\Column(type: Types::TEXT, nullable: true)]
+	private ?string $stageBriefings = null;
 	#[ORM\Column(length: 255)]
 	private string $waiver;
 	#[ORM\Column(length: 255)]
@@ -278,6 +289,56 @@ class Gathering
 	public function setMatchLevel(?string $matchLevel): void
 	{
 		$this->matchLevel = $matchLevel;
+	}
+
+	public function getCheckInTime(): ?string
+	{
+		return $this->checkInTime;
+	}
+
+	public function setCheckInTime(?string $checkInTime): void
+	{
+		$this->checkInTime = $checkInTime;
+	}
+
+	public function getGearList(): ?string
+	{
+		return $this->gearList;
+	}
+
+	public function setGearList(?string $gearList): void
+	{
+		$this->gearList = $gearList;
+	}
+
+	public function getRangeRules(): ?string
+	{
+		return $this->rangeRules;
+	}
+
+	public function setRangeRules(?string $rangeRules): void
+	{
+		$this->rangeRules = $rangeRules;
+	}
+
+	public function getMatchBookUrl(): ?string
+	{
+		return $this->matchBookUrl;
+	}
+
+	public function setMatchBookUrl(?string $matchBookUrl): void
+	{
+		$this->matchBookUrl = $matchBookUrl;
+	}
+
+	public function getStageBriefings(): ?string
+	{
+		return $this->stageBriefings;
+	}
+
+	public function setStageBriefings(?string $stageBriefings): void
+	{
+		$this->stageBriefings = $stageBriefings;
 	}
 
 	public function getRegistrationCount(): int

@@ -28,6 +28,11 @@ final class GatheringLogisticsTest extends ApiTestBase
 			'capacity' => 2,
 			'roundCount' => 180,
 			'matchLevel' => 'Level II',
+			'checkInTime' => '8:00 AM check-in · 9:00 AM start',
+			'gearList' => "Eye & ear protection\nHolster & 4 magazines",
+			'rangeRules' => 'Cold range. Handle firearms only in designated safety areas.',
+			'matchBookUrl' => 'https://austinpractical.example.com/matchbook.pdf',
+			'stageBriefings' => "Stage 1 — Fast Draw (24 rds): Engage all targets as visible.",
 			'waiver' => 'Standard range waiver.',
 			'eventType' => 'match',
 			'matchType' => 'USPSA',
@@ -39,6 +44,9 @@ final class GatheringLogisticsTest extends ApiTestBase
 		self::assertSame(2, $data['capacity']);
 		self::assertSame(180, $data['roundCount']);
 		self::assertSame('Level II', $data['matchLevel']);
+		self::assertSame('8:00 AM check-in · 9:00 AM start', $data['checkInTime']);
+		self::assertSame('https://austinpractical.example.com/matchbook.pdf', $data['matchBookUrl']);
+		self::assertStringContainsString('Stage 1', $data['stageBriefings']);
 		self::assertSame(0, $data['registrationCount']);
 
 		$reg = $this->request('POST', "/gathering/{$data['id']}/registration", 'alice', ['memberNumber' => 'A100']);

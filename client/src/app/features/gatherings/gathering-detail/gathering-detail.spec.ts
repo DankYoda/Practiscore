@@ -142,6 +142,12 @@ describe('GatheringDetail squadding and in-place registration', () => {
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
+    const squadTab = Array.from(el.querySelectorAll('[role="tab"]')).find((t) =>
+      t.textContent?.includes('Squadding & Roster'),
+    ) as HTMLElement;
+    squadTab.click();
+    fixture.detectChanges();
+
     expect(el.textContent).toContain('Alex Miller');
     expect(el.textContent).toContain('Squad 1');
     expect(el.textContent).toContain('Squad 2');
