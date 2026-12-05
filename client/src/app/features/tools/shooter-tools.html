@@ -1,0 +1,418 @@
+<div class="mac-page-header">
+  <div class="mac-page-title-group">
+    <h1>Shooter Tools</h1>
+    <p class="mac-page-subtitle">
+      Match-prep calculators for chronograph power factor, Comstock hit factor, and USPSA classifier tracking.
+    </p>
+  </div>
+  <a mat-stroked-button routerLink="/guide">
+    <mat-icon>menu_book</mat-icon>
+    Divisions &amp; classes guide
+  </a>
+</div>
+
+<mat-tab-group class="mac-segmented-tabs" animationDuration="150ms">
+  <!-- Power Factor Calculator -->
+  <mat-tab label="Power Factor">
+    <div class="tools__grid">
+      <section class="mac-form-card tools__card">
+        <h2 class="mac-form-section-title">Chronograph Inputs</h2>
+        <p class="mac-form-section-desc">
+          Formula: (Bullet Weight in grains &times; Velocity in fps) &divide; 1,000.
+        </p>
+
+        <div class="tools__presets">
+          <span class="tools__preset-label">Common bullets:</span>
+          @for (gr of bulletPresets; track gr) {
+            <button
+              type="button"
+              class="tools__chip"
+              [class.tools__chip--active]="bulletWeight() === gr"
+              (click)="setBulletPreset(gr)"
+            >
+              {{ gr }} gr
+            </button>
+          }
+        </div>
+
+        <div class="tools__mode-row">
+          <div class="mac-segmented" role="group" aria-label="Velocity input mode">
+            <button
+              type="button"
+              class="mac-segmented__btn"
+              [class.mac-segmented__btn--active]="chronoMode() === 'avg'"
+              (click)="chronoMode.set('avg')"
+            >
+              Average FPS
+            </button>
+            <button
+              type="button"
+              class="mac-segmented__btn"
+              [class.mac-segmented__btn--active]="chronoMode() === 'three'"
+              (click)="chronoMode.set('three')"
+            >
+              3-Shot String
+            </button>
+          </div>
+        </div>
+
+        <div class="tools__form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Bullet weight (gr)</mat-label>
+            <input
+              matInput
+              type="number"
+              min="1"
+              step="1"
+              class="mac-tabular"
+              [ngModel]="bulletWeight()"
+              (ngModelChange)="bulletWeight.set(+$event)"
+            />
+          </mat-form-field>
+
+          @if (chronoMode() === 'avg') {
+            <mat-form-field appearance="outline">
+              <mat-label>Velocity (fps)</mat-label>
+              <input
+                matInput
+                type="number"
+                min="1"
+                step="1"
+                class="mac-tabular"
+                [ngModel]="avgFps()"
+                (ngModelChange)="avgFps.set(+$event)"
+              />
+            </mat-form-field>
+          } @else {
+            <mat-form-field appearance="outline">
+              <mat-label>Shot 1 (fps)</mat-label>
+              <input
+                matInput
+                type="number"
+                min="1"
+                class="mac-tabular"
+                [ngModel]="shot1Fps()"
+                (ngModelChange)="shot1Fps.set(+$event)"
+              />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Shot 2 (fps)</mat-label>
+              <input
+                matInput
+                type="number"
+                min="1"
+                class="mac-tabular"
+                [ngModel]="shot2Fps()"
+                (ngModelChange)="shot2Fps.set(+$event)"
+              />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Shot 3 (fps)</mat-label>
+              <input
+                matInput
+                type="number"
+                min="1"
+                class="mac-tabular"
+                [ngModel]="shot3Fps()"
+                (ngModelChange)="shot3Fps.set(+$event)"
+              />
+            </mat-form-field>
+          }
+        </div>
+      </section>
+
+      @if (pfResult(); as pf) {
+        <section class="mac-form-card tools__card">
+          <div class="tools__result-head">
+            <div>
+              <span class="tools__eyebrow">Calculated Power Factor</span>
+              <div class="tools__big-num mac-tabular">{{ pf.powerFactor | number: '1.1-1' }}</div>
+            </div>
+            <span
+              class="mac-pill"
+              [class.mac-pill--purple]="pf.rating === 'MAJOR'"
+              [class.mac-pill--green]="pf.rating === 'MINOR'"
+              [class.mac-pill--red]="pf.rating === 'SUB_MINOR'"
+            >
+              {{ pf.rating === 'MAJOR' ? 'Major (≥ 165)' : pf.rating === 'MINOR' ? 'Minor (≥ 125)' : 'Sub-Minor (< 125)' }}
+            </span>
+          </div>
+
+          <div class="tools__kv-list mac-tabular">
+            <div class="tools__kv">
+              <span>Average velocity</span>
+              <strong>{{ pf.avgVelocityFps | number: '1.1-1' }} fps</strong>
+            </div>
+            @if (chronoMode() === 'three') {
+              <div class="tools__kv">
+                <span>Extreme spread (ES)</span>
+                <strong>{{ pf.extremeSpreadFps | number: '1.1-1' }} fps</strong>
+              </div>
+            }
+            <div class="tools__kv">
+              <span>Min FPS for Minor (125 PF)</span>
+              <strong>{{ pf.minFpsForMinor }} fps (safe 130 PF: {{ pf.safeFpsForMinor }} fps)</strong>
+            </div>
+            <div class="tools__kv">
+              <span>Min FPS for Major (165 PF)</span>
+              <strong>{{ pf.minFpsForMajor }} fps (safe 170 PF: {{ pf.safeFpsForMajor }} fps)</strong>
+            </div>
+          </div>
+        </section>
+      }
+    </div>
+  </mat-tab>
+
+  <!-- Hit Factor & What-If Calculator -->
+  <mat-tab label="Hit Factor & What-If">
+    <div class="tools__grid">
+      <section class="mac-form-card tools__card">
+        <h2 class="mac-form-section-title">Stage Run Inputs</h2>
+        <p class="mac-form-section-desc">
+          Calculate USPSA Comstock hit factor and see the time value of every Charlie, Delta, or Mike.
+        </p>
+
+        <div class="tools__mode-row">
+          <div class="mac-segmented" role="group" aria-label="Power factor">
+            <button
+              type="button"
+              class="mac-segmented__btn"
+              [class.mac-segmented__btn--active]="hfPowerFactor() === 'MINOR'"
+              (click)="hfPowerFactor.set('MINOR')"
+            >
+              Minor (5 / 3 / 1)
+            </button>
+            <button
+              type="button"
+              class="mac-segmented__btn"
+              [class.mac-segmented__btn--active]="hfPowerFactor() === 'MAJOR'"
+              (click)="hfPowerFactor.set('MAJOR')"
+            >
+              Major (5 / 4 / 2)
+            </button>
+          </div>
+        </div>
+
+        <div class="tools__form-grid tools__form-grid--3">
+          <mat-form-field appearance="outline">
+            <mat-label>Time (sec)</mat-label>
+            <input matInput type="number" min="0.01" step="0.1" class="mac-tabular" [ngModel]="hfTime()" (ngModelChange)="hfTime.set(+$event)" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Alphas (A)</mat-label>
+            <input matInput type="number" min="0" class="mac-tabular" [ngModel]="hfAlpha()" (ngModelChange)="hfAlpha.set(+$event)" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Charlies (C)</mat-label>
+            <input matInput type="number" min="0" class="mac-tabular" [ngModel]="hfCharlie()" (ngModelChange)="hfCharlie.set(+$event)" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Deltas (D)</mat-label>
+            <input matInput type="number" min="0" class="mac-tabular" [ngModel]="hfDelta()" (ngModelChange)="hfDelta.set(+$event)" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Mikes (M)</mat-label>
+            <input matInput type="number" min="0" class="mac-tabular" [ngModel]="hfMike()" (ngModelChange)="hfMike.set(+$event)" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>No-Shoots (NS)</mat-label>
+            <input matInput type="number" min="0" class="mac-tabular" [ngModel]="hfNoShoot()" (ngModelChange)="hfNoShoot.set(+$event)" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Procedurals</mat-label>
+            <input matInput type="number" min="0" class="mac-tabular" [ngModel]="hfProcedurals()" (ngModelChange)="hfProcedurals.set(+$event)" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Stage High HF (opt.)</mat-label>
+            <input matInput type="number" min="0" step="0.05" class="mac-tabular" [ngModel]="hfHighHitFactor()" (ngModelChange)="hfHighHitFactor.set($event === '' || $event === null ? null : +$event)" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Stage Max Pts (opt.)</mat-label>
+            <input matInput type="number" min="0" step="5" class="mac-tabular" [ngModel]="hfStageMaxPoints()" (ngModelChange)="hfStageMaxPoints.set($event === '' || $event === null ? null : +$event)" />
+          </mat-form-field>
+        </div>
+      </section>
+
+      @if (hfResult(); as hf) {
+        <section class="mac-form-card tools__card">
+          <div class="tools__result-head">
+            <div>
+              <span class="tools__eyebrow">Hit Factor</span>
+              <div class="tools__big-num mac-tabular">{{ hf.hitFactor | number: '1.4-4' }}</div>
+            </div>
+            <span class="mac-pill mac-pill--green mac-tabular">{{ hf.alphaPercent | number: '1.1-1' }}% Alpha</span>
+          </div>
+
+          <div class="tools__kv-list mac-tabular">
+            <div class="tools__kv">
+              <span>Points</span>
+              <strong>{{ hf.netPoints }} net ({{ hf.rawPoints }} raw &minus; {{ hf.penaltyPoints }} pen)</strong>
+            </div>
+            @if (hf.stagePercent !== null) {
+              <div class="tools__kv">
+                <span>% of stage winner</span>
+                <strong>
+                  {{ hf.stagePercent | number: '1.2-2' }}%
+                  @if (hf.stagePoints !== null) {
+                    ({{ hf.stagePoints | number: '1.2-2' }} match pts)
+                  }
+                </strong>
+              </div>
+            }
+            @if (hf.charlieTimeCost !== null) {
+              <div class="tools__kv">
+                <span>What-if: 1 Charlie costs</span>
+                <strong>{{ hf.charlieTimeCost | number: '1.2-2' }} sec</strong>
+              </div>
+            }
+            @if (hf.deltaTimeCost !== null) {
+              <div class="tools__kv">
+                <span>What-if: 1 Delta costs</span>
+                <strong>{{ hf.deltaTimeCost | number: '1.2-2' }} sec</strong>
+              </div>
+            }
+            @if (hf.mikeTimeCost !== null) {
+              <div class="tools__kv">
+                <span>What-if: 1 Mike costs</span>
+                <strong>{{ hf.mikeTimeCost | number: '1.2-2' }} sec</strong>
+              </div>
+            }
+            @if (hf.cleanRunTimeBudget !== null) {
+              <div class="tools__kv">
+                <span>Without penalties</span>
+                <strong>{{ hf.cleanRunHitFactor | number: '1.4-4' }} HF (+{{ hf.cleanRunTimeBudget | number: '1.2-2' }}s budget)</strong>
+              </div>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  </mat-tab>
+
+  <!-- USPSA Classifier Simulator -->
+  <mat-tab label="Classifier Simulator">
+    <div class="tools__grid">
+      <section class="mac-form-card tools__card">
+        <div class="tools__result-head">
+          <div>
+            <h2 class="mac-form-section-title">Recent Classifier Scores</h2>
+            <p class="mac-form-section-desc">
+              Newest first (up to 8). Best 6 of 8 (or best 5 of 6&ndash;7) count toward your classification.
+            </p>
+          </div>
+          @if (classifierScores().length > 0) {
+            <button mat-button type="button" (click)="clearClassifierScores()">Clear all</button>
+          }
+        </div>
+
+        <div class="tools__add-row">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="tools__grow">
+            <mat-label>Add classifier % (0&ndash;100)</mat-label>
+            <input
+              matInput
+              type="number"
+              min="0"
+              max="100"
+              step="0.1"
+              class="mac-tabular"
+              [ngModel]="newScoreInput()"
+              (ngModelChange)="newScoreInput.set($event === '' || $event === null ? null : +$event)"
+              (keyup.enter)="addClassifierScore()"
+            />
+          </mat-form-field>
+          <button
+            mat-flat-button
+            type="button"
+            [disabled]="newScoreInput() === null"
+            (click)="addClassifierScore()"
+          >
+            <mat-icon>add</mat-icon>
+            Add
+          </button>
+        </div>
+
+        <div class="tools__score-list">
+          @for (score of classifierScores(); track $index) {
+            <div class="tools__score-pill">
+              <span class="mac-tabular"><strong>{{ score | number: '1.2-2' }}%</strong></span>
+              <span
+                class="mac-pill"
+                [class.mac-pill--green]="isCountedIndex($index)"
+              >
+                {{ isCountedIndex($index) ? 'Counts' : 'Dropped' }}
+              </span>
+              <button
+                mat-icon-button
+                type="button"
+                aria-label="Remove score"
+                (click)="removeClassifierScore($index)"
+              >
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+          } @empty {
+            <p class="tools__muted">Add at least 4 classifier percentages to calculate a classification.</p>
+          }
+        </div>
+      </section>
+
+      <section class="mac-form-card tools__card">
+        @if (classifierCurrent(); as cur) {
+          <div class="tools__result-head">
+            <div>
+              <span class="tools__eyebrow">Simulated Classification</span>
+              <div class="tools__big-num mac-tabular">{{ cur.averagePercent | number: '1.2-2' }}%</div>
+            </div>
+            <span class="tools__class-badge" [attr.data-tone]="badgeTone(cur.classification)">
+              {{ cur.classification }}
+            </span>
+          </div>
+
+          <div class="tools__kv-list mac-tabular">
+            <div class="tools__kv">
+              <span>Scores counted</span>
+              <strong>Best {{ cur.countedCount }} of {{ cur.validCount }}</strong>
+            </div>
+            @if (cur.nextClassification && cur.nextThreshold !== null) {
+              <div class="tools__kv">
+                <span>Next class ({{ cur.nextClassification }} at {{ cur.nextThreshold }}%)</span>
+                <strong>
+                  @if (cur.requiredNextScore !== null) {
+                    Need {{ cur.requiredNextScore | number: '1.2-2' }}% on next run
+                  } @else if (cur.validCount < 3) {
+                    Add {{ 4 - cur.validCount }} more scores
+                  } @else {
+                    More than 100% needed on next run
+                  }
+                </strong>
+              </div>
+            }
+          </div>
+        }
+
+        <div class="tools__sim-box">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>What-if next classifier %</mat-label>
+            <input
+              matInput
+              type="number"
+              min="0"
+              max="100"
+              step="0.5"
+              class="mac-tabular"
+              [ngModel]="whatIfNextScore()"
+              (ngModelChange)="whatIfNextScore.set($event === '' || $event === null ? null : +$event)"
+            />
+          </mat-form-field>
+
+          @if (classifierProjected(); as proj) {
+            <div class="tools__projected mac-tabular">
+              <span>Projected after next run:</span>
+              <strong>{{ proj.averagePercent | number: '1.2-2' }}% ({{ proj.classification }})</strong>
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+  </mat-tab>
+</mat-tab-group>

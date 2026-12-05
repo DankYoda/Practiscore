@@ -35,6 +35,11 @@ export const routes: Routes = [
       import('./app/features/guide/reference-guide').then((m) => m.ReferenceGuide),
   },
   {
+    path: 'tools',
+    loadComponent: () =>
+      import('./app/features/tools/shooter-tools').then((m) => m.ShooterTools),
+  },
+  {
     path: 'home',
     canActivate: [authGuard],
     loadComponent: () => import('./app/features/dashboard/dashboard').then((m) => m.Dashboard),
