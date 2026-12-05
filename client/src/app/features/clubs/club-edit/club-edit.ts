@@ -36,12 +36,14 @@ export class ClubEdit implements OnInit {
   protected readonly saving = signal(false);
   protected readonly error = signal<ApiError | null>(null);
 
-  protected readonly form = this.fb.nonNullable.group({
-    name: ['', Validators.required],
-    email: ['', [Validators.required, Validators.email]],
-    address: ['', Validators.required],
-    socials: [''],
-    website: [''],
+  protected readonly form = this.fb.group({
+    name: this.fb.nonNullable.control('', Validators.required),
+    email: this.fb.nonNullable.control('', [Validators.required, Validators.email]),
+    address: this.fb.nonNullable.control('', Validators.required),
+    socials: this.fb.nonNullable.control(''),
+    website: this.fb.nonNullable.control(''),
+    latitude: this.fb.control<number | null>(null, [Validators.min(-90), Validators.max(90)]),
+    longitude: this.fb.control<number | null>(null, [Validators.min(-180), Validators.max(180)]),
   });
 
   ngOnInit(): void {
@@ -54,6 +56,8 @@ export class ClubEdit implements OnInit {
           address: club.address,
           socials: club.socials,
           website: club.website,
+          latitude: club.latitude ?? null,
+          longitude: club.longitude ?? null,
         });
         this.loading.set(false);
       },
@@ -69,7 +73,15 @@ export class ClubEdit implements OnInit {
       return;
     }
     this.saving.set(true);
-    this.clubService.patch(this.clubId, this.form.getRawValue()).subscribe({
+    const raw = this.form.getRawValue();
+    this.clubService
+      .patch(this.clubId, {
+        ...raw,
+        latitude: raw.latitude !== null && raw.latitude !== undefined ? Number(raw.latitude) : null,
+        longitude:
+          raw.longitude !== null && raw.longitude !== undefined ? Number(raw.longitude) : null,
+      })
+      .subscribe({
       next: () => this.router.navigate(['/clubs', this.clubId]),
       error: (err) => {
         this.error.set(toApiError(err));

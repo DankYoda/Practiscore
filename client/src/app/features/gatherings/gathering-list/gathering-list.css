@@ -48,6 +48,23 @@
   font-weight: 600;
 }
 
+.gathering-list__toggle-pill--accent:hover {
+  border-color: var(--mac-accent);
+}
+
+.gathering-list__toggle-pill--accent-active {
+  background: var(--mac-accent-soft);
+  border-color: var(--mac-accent);
+  color: var(--mac-accent);
+  font-weight: 600;
+}
+
+.gathering-list__loc-error {
+  margin-bottom: 12px;
+  font-size: 0.82rem;
+  color: var(--mac-orange);
+}
+
 .gathering-list__clear-btn {
   margin-left: auto;
 }
@@ -157,6 +174,10 @@
   height: 16px;
   color: var(--mac-text-tertiary);
   flex-shrink: 0;
+}
+
+.gathering-card__dist {
+  margin-left: auto;
 }
 
 .gathering-card__logistics {

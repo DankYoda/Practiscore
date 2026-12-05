@@ -64,6 +64,12 @@ class Gathering
 	private string $city;
 	#[ORM\Column(length: 255)]
 	private string $country;
+	#[ORM\Column(nullable: true)]
+	#[Assert\Range(min: -90, max: 90)]
+	private ?float $latitude = null;
+	#[ORM\Column(nullable: true)]
+	#[Assert\Range(min: -180, max: 180)]
+	private ?float $longitude = null;
 	#[ORM\Column(length: 255)]
 	private string $description;
 	#[ORM\Column(
@@ -179,6 +185,26 @@ class Gathering
 	public function setCountry(string $country): void
 	{
 		$this->country = $country;
+	}
+
+	public function getLatitude(): ?float
+	{
+		return $this->latitude;
+	}
+
+	public function setLatitude(?float $latitude): void
+	{
+		$this->latitude = $latitude;
+	}
+
+	public function getLongitude(): ?float
+	{
+		return $this->longitude;
+	}
+
+	public function setLongitude(?float $longitude): void
+	{
+		$this->longitude = $longitude;
 	}
 	
 	public function getDescription(): string

@@ -9,40 +9,90 @@
         } @else {
           registered
         }
+        @if (userLocation()) {
+          &middot; sorted by distance
+        }
       </p>
     }
   </div>
 
-  @if (auth.isAuthenticated()) {
-    <div class="mac-segmented" role="group" aria-label="Club filter">
+  <div class="club-list__controls">
+    <button
+      mat-stroked-button
+      type="button"
+      [class.club-list__near-active]="userLocation() !== null"
+      [disabled]="locating()"
+      (click)="toggleNearMe()"
+    >
+      <mat-icon>{{ userLocation() ? 'my_location' : 'near_me' }}</mat-icon>
+      {{ locating() ? 'Locating…' : 'Near me' }}
+    </button>
+
+    @if (auth.isAuthenticated()) {
+      <div class="mac-segmented" role="group" aria-label="Club filter">
+        <button
+          type="button"
+          class="mac-segmented__btn"
+          [class.mac-segmented__btn--active]="!followingOnly()"
+          [attr.aria-pressed]="!followingOnly()"
+          (click)="followingOnly.set(false)"
+        >
+          <span>All</span>
+          <span class="mac-segmented__count mac-tabular">{{ clubs().length }}</span>
+        </button>
+        <button
+          type="button"
+          class="mac-segmented__btn"
+          [class.mac-segmented__btn--active]="followingOnly()"
+          [attr.aria-pressed]="followingOnly()"
+          (click)="followingOnly.set(true)"
+        >
+          <span>Following</span>
+          <span class="mac-segmented__count mac-tabular">{{ followedCount() }}</span>
+        </button>
+      </div>
+    }
+
+    <div class="mac-segmented" role="group" aria-label="View mode">
       <button
         type="button"
         class="mac-segmented__btn"
-        [class.mac-segmented__btn--active]="!followingOnly()"
-        [attr.aria-pressed]="!followingOnly()"
-        (click)="followingOnly.set(false)"
+        [class.mac-segmented__btn--active]="viewMode() === 'list'"
+        [attr.aria-pressed]="viewMode() === 'list'"
+        (click)="viewMode.set('list')"
       >
-        <span>All clubs</span>
-        <span class="mac-segmented__count mac-tabular">{{ clubs().length }}</span>
+        <mat-icon>view_agenda</mat-icon>
+        <span>List</span>
       </button>
       <button
         type="button"
         class="mac-segmented__btn"
-        [class.mac-segmented__btn--active]="followingOnly()"
-        [attr.aria-pressed]="followingOnly()"
-        (click)="followingOnly.set(true)"
+        [class.mac-segmented__btn--active]="viewMode() === 'map'"
+        [attr.aria-pressed]="viewMode() === 'map'"
+        (click)="viewMode.set('map')"
       >
-        <span>Following</span>
-        <span class="mac-segmented__count mac-tabular">{{ followedCount() }}</span>
+        <mat-icon>map</mat-icon>
+        <span>Map</span>
       </button>
     </div>
-  }
+  </div>
 </div>
+
+@if (locationError(); as locErr) {
+  <p class="club-list__loc-error" role="status">{{ locErr }}</p>
+}
 
 @if (loading()) {
   <app-loading-spinner></app-loading-spinner>
 } @else if (error()) {
   <app-error-message [error]="error()!"></app-error-message>
+} @else if (viewMode() === 'map') {
+  <app-location-map
+    [pins]="mapPins()"
+    [userLocation]="userLocation()"
+    emptyTitle="No mapped clubs"
+    emptyBody="Clubs with range coordinates will appear on the map."
+  ></app-location-map>
 } @else if (visibleClubs().length === 0) {
   <div class="mac-empty-state">
     <div class="mac-empty-state__icon">
@@ -68,6 +118,7 @@
   <div class="club-grid">
     @for (club of visibleClubs(); track club.id) {
       @let following = auth.followsClub(club.id);
+      @let dist = distanceLabel(club);
       <a [routerLink]="[club.id]" class="club-card-link">
         <mat-card class="club-card" appearance="outlined">
           <div class="club-card__body">
@@ -75,7 +126,12 @@
               {{ club.name.slice(0, 2).toUpperCase() }}
             </span>
             <div class="club-card__info">
-              <h2 class="club-card__name">{{ club.name }}</h2>
+              <div class="club-card__name-row">
+                <h2 class="club-card__name">{{ club.name }}</h2>
+                @if (dist) {
+                  <span class="mac-pill mac-pill--accent mac-tabular">{{ dist }}</span>
+                }
+              </div>
               <p class="club-card__address">
                 <mat-icon>location_on</mat-icon>
                 <span>{{ club.address }}</span>

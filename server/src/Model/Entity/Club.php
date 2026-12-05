@@ -60,6 +60,14 @@ class Club{
 	#[ORM\Column(length: 255)]
 	#[Groups(['user:default:read'])]
 	private string $website = '';
+	#[ORM\Column(nullable: true)]
+	#[Assert\Range(min: -90, max: 90)]
+	#[Groups(['user:default:read'])]
+	private ?float $latitude = null;
+	#[ORM\Column(nullable: true)]
+	#[Assert\Range(min: -180, max: 180)]
+	#[Groups(['user:default:read'])]
+	private ?float $longitude = null;
 	
 	#[ORM\OneToMany(targetEntity: Gathering::class, mappedBy: 'club')]
 	private Collection $gatherings;
@@ -129,5 +137,25 @@ class Club{
 	public function setWebsite(string $website): void
 	{
 		$this->website = $website;
+	}
+
+	public function getLatitude(): ?float
+	{
+		return $this->latitude;
+	}
+
+	public function setLatitude(?float $latitude): void
+	{
+		$this->latitude = $latitude;
+	}
+
+	public function getLongitude(): ?float
+	{
+		return $this->longitude;
+	}
+
+	public function setLongitude(?float $longitude): void
+	{
+		$this->longitude = $longitude;
 	}
 }

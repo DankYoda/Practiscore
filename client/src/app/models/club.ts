@@ -5,6 +5,8 @@ export interface Club {
   address: string;
   socials: string;
   website: string;
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 export interface ClubPatchInput {
@@ -13,4 +15,6 @@ export interface ClubPatchInput {
   address: string;
   socials: string;
   website: string;
+  latitude?: number | null;
+  longitude?: number | null;
 }

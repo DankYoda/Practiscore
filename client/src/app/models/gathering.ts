@@ -7,6 +7,8 @@ export interface Gathering {
   state: string;
   city: string;
   country: string;
+  latitude?: number | null;
+  longitude?: number | null;
   description: string;
   openDate: string;
   closeDate: string;
@@ -35,6 +37,8 @@ export interface GatheringWriteInput {
   state: string;
   city: string;
   country: string;
+  latitude?: number | null;
+  longitude?: number | null;
   description: string;
   openDate: string;
   closeDate: string;

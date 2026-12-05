@@ -91,3 +91,28 @@
   border-color: var(--mac-green) !important;
   color: var(--mac-green) !important;
 }
+
+.club-list__controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.club-list__near-active {
+  background: var(--mac-accent-soft) !important;
+  border-color: var(--mac-accent) !important;
+  color: var(--mac-accent) !important;
+}
+
+.club-list__loc-error {
+  margin-bottom: 12px;
+  font-size: 0.82rem;
+  color: var(--mac-orange);
+}
+
+.club-card__name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

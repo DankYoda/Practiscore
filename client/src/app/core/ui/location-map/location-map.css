@@ -1,0 +1,183 @@
+.loc-map {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(290px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.loc-map__canvas-card,
+.loc-map__panel {
+  overflow: hidden;
+}
+
+.loc-map__bar,
+.loc-map__panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--mac-border);
+}
+
+.loc-map__fit-btn {
+  height: 30px !important;
+  padding: 0 12px !important;
+  font-size: 0.8rem !important;
+}
+
+.loc-map__canvas {
+  height: 480px;
+  width: 100%;
+  background: var(--mac-bg-surface-secondary);
+  z-index: 0;
+}
+
+.loc-map__list {
+  max-height: 480px;
+  overflow-y: auto;
+}
+
+.loc-map__group {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--mac-divider);
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.loc-map__group:last-child {
+  border-bottom: none;
+}
+
+.loc-map__group:hover {
+  background: var(--mac-bg-surface-secondary);
+}
+
+.loc-map__group--active {
+  background: var(--mac-accent-soft);
+}
+
+.loc-map__group-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.loc-map__coords {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--mac-text-secondary);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.loc-map__coords mat-icon {
+  font-size: 15px;
+  width: 15px;
+  height: 15px;
+  color: var(--mac-accent);
+  flex-shrink: 0;
+}
+
+.loc-map__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  margin-top: 4px;
+  border-radius: var(--mac-radius-sm);
+  background: var(--mac-bg-surface);
+  border: 1px solid var(--mac-border);
+  color: inherit;
+}
+
+.loc-map__item:hover {
+  border-color: var(--mac-accent);
+}
+
+.loc-map__item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.loc-map__item-title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--mac-text-primary);
+}
+
+.loc-map__item-meta {
+  font-size: 0.76rem;
+  color: var(--mac-text-secondary);
+}
+
+.loc-map__item-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  color: var(--mac-text-tertiary);
+}
+
+:host ::ng-deep .loc-map__pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2.5px solid #ffffff;
+  background: var(--mac-accent);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+  transition: transform 0.14s ease;
+}
+
+:host ::ng-deep .loc-map__pin--green {
+  background: var(--mac-green);
+}
+
+:host ::ng-deep .loc-map__pin--orange {
+  background: var(--mac-orange);
+}
+
+:host ::ng-deep .loc-map__pin--red {
+  background: var(--mac-red);
+}
+
+:host ::ng-deep .loc-map__pin--active {
+  transform: scale(1.22);
+  box-shadow: 0 0 0 4px var(--mac-accent-ring), 0 3px 10px rgba(0, 0, 0, 0.3);
+}
+
+:host ::ng-deep .loc-map__user-dot {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #007aff;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 0 0 5px rgba(0, 122, 255, 0.28);
+}
+
+@media (max-width: 900px) {
+  .loc-map {
+    grid-template-columns: 1fr;
+  }
+
+  .loc-map__canvas {
+    height: 360px;
+  }
+}

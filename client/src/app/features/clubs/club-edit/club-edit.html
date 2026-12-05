@@ -46,6 +46,16 @@
       <input matInput formControlName="website" />
     </mat-form-field>
 
+    <mat-form-field appearance="outline">
+      <mat-label>Latitude (optional)</mat-label>
+      <input matInput type="number" step="0.0001" formControlName="latitude" placeholder="e.g. 30.2145" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Longitude (optional)</mat-label>
+      <input matInput type="number" step="0.0001" formControlName="longitude" placeholder="e.g. -97.7681" />
+    </mat-form-field>
+
     <div class="club-edit-form__actions">
       <a mat-stroked-button [routerLink]="['/clubs', clubId]">Cancel</a>
       <button mat-flat-button type="submit" [disabled]="form.invalid || saving()">

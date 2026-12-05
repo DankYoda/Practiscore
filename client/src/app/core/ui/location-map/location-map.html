@@ -1,0 +1,82 @@
+@if (pins().length === 0) {
+  <div class="mac-empty-state">
+    <div class="mac-empty-state__icon">
+      <mat-icon>location_off</mat-icon>
+    </div>
+    <p class="mac-empty-state__title">{{ emptyTitle() }}</p>
+    <p class="mac-empty-state__body">{{ emptyBody() }}</p>
+  </div>
+} @else {
+  <div class="loc-map">
+    <div class="mac-surface loc-map__canvas-card">
+      <div class="loc-map__bar">
+        <span class="mac-pill mac-tabular">
+          <mat-icon>place</mat-icon>
+          {{ pins().length }} {{ pins().length === 1 ? 'location' : 'locations' }}
+        </span>
+        <button mat-stroked-button type="button" class="loc-map__fit-btn" (click)="fitAll()">
+          <mat-icon>fit_screen</mat-icon>
+          Fit all
+        </button>
+      </div>
+      <div #mapHost class="loc-map__canvas" role="region" aria-label="Interactive location map"></div>
+    </div>
+
+    <aside class="mac-surface loc-map__panel">
+      <div class="loc-map__panel-head">
+        <h3>Locations</h3>
+        <span class="mac-pill mac-tabular">{{ clusters().length }}</span>
+      </div>
+
+      <div class="loc-map__list">
+        @for (cluster of clusters(); track cluster.key) {
+          @let active = selectedCluster()?.key === cluster.key;
+          <div
+            class="loc-map__group"
+            [class.loc-map__group--active]="active"
+            (click)="focusCluster(cluster)"
+          >
+            <div class="loc-map__group-top">
+              <span class="loc-map__coords">
+                <mat-icon>location_on</mat-icon>
+                {{ cluster.pins[0].subtitle }}
+              </span>
+              @if (distanceLabel(cluster.distanceMiles); as dist) {
+                <span class="mac-pill mac-pill--accent mac-tabular">{{ dist }}</span>
+              }
+            </div>
+
+            @for (pin of cluster.pins; track pin.id) {
+              <a
+                [routerLink]="pin.route"
+                class="loc-map__item"
+                (click)="$event.stopPropagation()"
+              >
+                <div class="loc-map__item-main">
+                  <span class="loc-map__item-title">{{ pin.title }}</span>
+                  @if (pin.meta) {
+                    <span class="loc-map__item-meta mac-tabular">{{ pin.meta }}</span>
+                  }
+                </div>
+                <div class="loc-map__item-right">
+                  @if (pin.badge) {
+                    <span
+                      class="mac-pill"
+                      [class.mac-pill--green]="pin.badgeTone === 'green'"
+                      [class.mac-pill--orange]="pin.badgeTone === 'orange'"
+                      [class.mac-pill--red]="pin.badgeTone === 'red'"
+                      [class.mac-pill--accent]="pin.badgeTone === 'accent'"
+                    >
+                      {{ pin.badge }}
+                    </span>
+                  }
+                  <mat-icon>chevron_right</mat-icon>
+                </div>
+              </a>
+            }
+          </div>
+        }
+      </div>
+    </aside>
+  </div>
+}

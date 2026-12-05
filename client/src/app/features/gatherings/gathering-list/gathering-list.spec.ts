@@ -14,6 +14,8 @@ const SAMPLE_GATHERINGS: Gathering[] = [
     city: 'Austin',
     state: 'TX',
     country: 'US',
+    latitude: 30.2145,
+    longitude: -97.7681,
     description: 'Upcoming USPSA Match',
     openDate: '2026-12-01T00:00:00Z',
     closeDate: '2099-12-31T00:00:00Z',
@@ -113,6 +115,21 @@ describe('GatheringList', () => {
 
     expect(el.querySelector('app-gathering-calendar')).toBeTruthy();
     expect(el.querySelector('.gathering-list__grid')).toBeFalsy();
+  });
+
+  it('switches to Map view and shows mapped events', () => {
+    const fixture = TestBed.createComponent(GatheringList);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const mapBtn = Array.from(el.querySelectorAll('.mac-segmented__btn')).find((b) =>
+      b.textContent?.includes('Map'),
+    ) as HTMLButtonElement;
+    mapBtn.click();
+    fixture.detectChanges();
+
+    expect(el.querySelector('app-location-map')).toBeTruthy();
+    expect(el.textContent).toContain('Upcoming USPSA Match');
   });
 
   it('switches to Past timeframe to show completed events', () => {

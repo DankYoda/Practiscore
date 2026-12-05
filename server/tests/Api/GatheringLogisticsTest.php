@@ -19,6 +19,8 @@ final class GatheringLogisticsTest extends ApiTestBase
 			'city' => 'Austin',
 			'state' => 'TX',
 			'country' => 'US',
+			'latitude' => 30.2145,
+			'longitude' => -97.7681,
 			'description' => 'Sectional Match',
 			'openDate' => '2026-12-01T00:00:00Z',
 			'closeDate' => '2026-12-20T00:00:00Z',
@@ -41,6 +43,8 @@ final class GatheringLogisticsTest extends ApiTestBase
 		self::assertSame(201, $create->getStatusCode());
 		$data = $create->toArray();
 		self::assertSame(45, $data['price']);
+		self::assertSame(30.2145, $data['latitude']);
+		self::assertSame(-97.7681, $data['longitude']);
 		self::assertSame(2, $data['capacity']);
 		self::assertSame(180, $data['roundCount']);
 		self::assertSame('Level II', $data['matchLevel']);
