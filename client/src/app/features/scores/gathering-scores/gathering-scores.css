@@ -1,3 +1,139 @@
 .gathering-scores__shooter {
-  font-weight: 500;
+  font-weight: 600;
+}
+
+.lb__kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.lb__kpi {
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.lb__kpi-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+  color: var(--mac-text-secondary);
+}
+
+.lb__kpi-val {
+  font-family: var(--mac-font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--mac-text-primary);
+}
+
+.lb__kpi-sub {
+  font-size: 0.8rem;
+  color: var(--mac-text-secondary);
+}
+
+.lb__search {
+  flex: 1 1 200px;
+  min-width: 180px;
+}
+
+.lb__select {
+  flex: 0 1 190px;
+  min-width: 155px;
+}
+
+.lb__select--sm {
+  flex: 0 1 150px;
+  min-width: 130px;
+}
+
+.lb__prefix-icon {
+  color: var(--mac-text-tertiary);
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  margin-right: 4px;
+}
+
+.lb__rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--mac-bg-control);
+  color: var(--mac-text-secondary);
+}
+
+.lb__rank--1 {
+  background: var(--mac-orange-soft);
+  color: var(--mac-orange);
+}
+
+.lb__rank--2 {
+  background: var(--mac-accent-soft);
+  color: var(--mac-accent);
+}
+
+.lb__rank--3 {
+  background: var(--mac-purple-soft);
+  color: var(--mac-purple);
+}
+
+.lb__sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.lb__sort-btn mat-icon {
+  font-size: 14px;
+  width: 14px;
+  height: 14px;
+}
+
+.lb__shooter-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 0;
+}
+
+.lb__cats,
+.lb__div-cell {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.lb__cat-pill {
+  padding: 1px 7px;
+  font-size: 0.68rem;
+}
+
+.lb__points {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.lb__pct {
+  font-size: 0.76rem;
+  color: var(--mac-text-secondary);
 }
