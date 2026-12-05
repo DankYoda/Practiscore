@@ -1,3 +1,4 @@
+import { ClassificationLabelPipe } from '../../../core/reference/classification';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -24,6 +25,7 @@ import { UserProfileService } from '../user-profile.service';
 @Component({
   selector: 'app-my-classifications',
   imports: [
+    ClassificationLabelPipe,
     RouterLink,
     ReactiveFormsModule,
     MatButtonModule,

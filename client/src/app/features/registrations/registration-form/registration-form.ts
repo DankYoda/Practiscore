@@ -1,3 +1,4 @@
+import { ClassificationLabelPipe } from '../../../core/reference/classification';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -24,6 +25,7 @@ import { RegistrationService } from '../registration.service';
 @Component({
   selector: 'app-registration-form',
   imports: [
+    ClassificationLabelPipe,
     RouterLink,
     ReactiveFormsModule,
     MatFormFieldModule,

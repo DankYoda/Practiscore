@@ -64,7 +64,7 @@
         <mat-label>Classification</mat-label>
         <mat-select formControlName="classification">
           @for (cls of activeMatchType()?.classifications ?? []; track cls.name) {
-            <mat-option [value]="cls.name">{{ cls.name }}</mat-option>
+            <mat-option [value]="cls.name">{{ cls.name | classificationLabel }}</mat-option>
           }
         </mat-select>
       </mat-form-field>

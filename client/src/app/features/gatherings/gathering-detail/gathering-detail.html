@@ -222,7 +222,7 @@
             @if ((matchType()?.classifications ?? []).length > 0) {
               <mat-select formControlName="classification">
                 @for (c of matchType()!.classifications; track c.name) {
-                  <mat-option [value]="c.name">{{ c.name }}</mat-option>
+                  <mat-option [value]="c.name">{{ c.name | classificationLabel }}</mat-option>
                 }
               </mat-select>
             } @else {

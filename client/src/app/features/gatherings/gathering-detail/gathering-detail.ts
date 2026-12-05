@@ -1,3 +1,4 @@
+import { ClassificationLabelPipe } from '../../../core/reference/classification';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -44,6 +45,7 @@ import { ShooterService } from '../../shooters/shooter.service';
 @Component({
   selector: 'app-gathering-detail',
   imports: [
+    ClassificationLabelPipe,
     RouterLink,
     DatePipe,
     CurrencyPipe,

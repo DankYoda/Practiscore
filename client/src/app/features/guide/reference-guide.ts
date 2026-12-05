@@ -1,3 +1,4 @@
+import { byRank, classificationTitle } from '../../core/reference/classification';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -92,28 +93,29 @@ const DIVISION_NOTES: Record<string, DivisionMeta> = {
   },
 };
 
-const CLASSIFICATION_NOTES: Record<string, { title: string; band: string }> = {
-  GM: { title: 'Grand Master', band: '95% – 100%' },
-  M: { title: 'Master', band: '85% – 94.9%' },
-  A: { title: 'A Class', band: '75% – 84.9%' },
-  B: { title: 'B Class', band: '60% – 74.9%' },
-  C: { title: 'C Class', band: '40% – 59.9%' },
-  D: { title: 'D Class', band: '2% – 39.9%' },
-  U: { title: 'Unclassified', band: 'New / no official class yet' },
-  'SC-GM': { title: 'Grand Master', band: '95% – 100% of peak time' },
-  'SC-M': { title: 'Master', band: '85% – 94.9% of peak time' },
-  'SC-A': { title: 'A Class', band: '75% – 84.9% of peak time' },
-  'SC-B': { title: 'B Class', band: '60% – 74.9% of peak time' },
-  'SC-C': { title: 'C Class', band: '40% – 59.9% of peak time' },
-  'SC-D': { title: 'D Class', band: 'Under 40% of peak time' },
-  'SC-U': { title: 'Unclassified', band: 'New / fewer than 4 stages' },
-  DM: { title: 'Distinguished Master', band: 'Top national tier' },
-  MA: { title: 'Master', band: 'Top classifier benchmark' },
-  EX: { title: 'Expert', band: 'Advanced defensive tier' },
-  SS: { title: 'Sharpshooter', band: 'Intermediate–advanced tier' },
-  MM: { title: 'Marksman', band: 'Developing competitor tier' },
-  NV: { title: 'Novice', band: 'Entry classified tier' },
-  UN: { title: 'Unclassified', band: 'New / first-time shooter' },
+/** Score bands; full names come from core/reference/classification. */
+const CLASSIFICATION_BANDS: Record<string, { band: string }> = {
+  GM: { band: '95% – 100%' },
+  M: { band: '85% – 94.9%' },
+  A: { band: '75% – 84.9%' },
+  B: { band: '60% – 74.9%' },
+  C: { band: '40% – 59.9%' },
+  D: { band: '2% – 39.9%' },
+  U: { band: 'New / no official class yet' },
+  'SC-GM': { band: '95% – 100% of peak time' },
+  'SC-M': { band: '85% – 94.9% of peak time' },
+  'SC-A': { band: '75% – 84.9% of peak time' },
+  'SC-B': { band: '60% – 74.9% of peak time' },
+  'SC-C': { band: '40% – 59.9% of peak time' },
+  'SC-D': { band: 'Under 40% of peak time' },
+  'SC-U': { band: 'New / fewer than 4 stages' },
+  DM: { band: 'Top national tier' },
+  MA: { band: 'Top classifier benchmark' },
+  EX: { band: 'Advanced defensive tier' },
+  SS: { band: 'Intermediate–advanced tier' },
+  MM: { band: 'Developing competitor tier' },
+  NV: { band: 'Entry classified tier' },
+  UN: { band: 'New / first-time shooter' },
 };
 
 @Component({
@@ -171,12 +173,12 @@ export class ReferenceGuide implements OnInit {
     const mt = this.selectedType();
     if (!mt) return [];
     return [...mt.classifications]
-      .sort((a, b) => a.ordinal - b.ordinal)
+      .sort(byRank)
       .map((c) => ({
         name: c.name,
         ordinal: c.ordinal,
-        title: CLASSIFICATION_NOTES[c.name]?.title ?? c.name,
-        band: CLASSIFICATION_NOTES[c.name]?.band ?? `Tier ${c.ordinal}`,
+        title: classificationTitle(c.name),
+        band: CLASSIFICATION_BANDS[c.name]?.band ?? `Tier ${c.ordinal}`,
       }));
   });
 
