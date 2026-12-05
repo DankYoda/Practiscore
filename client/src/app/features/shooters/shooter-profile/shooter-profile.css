@@ -4,7 +4,6 @@
   gap: 18px;
   flex-wrap: wrap;
   margin-bottom: 18px;
-  max-width: 680px;
 }
 
 .shooter-profile__identity {
@@ -18,13 +17,16 @@
   color: var(--mac-text-secondary);
 }
 
-.shooter-profile__titles {
+.shooter-profile__badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
   margin-top: 4px;
-  width: fit-content;
 }
 
-.shooter-profile__details {
-  max-width: 680px;
+.shooter-profile__details,
+.shooter-profile__history {
   overflow: hidden;
 }
 
@@ -36,7 +38,8 @@
   align-items: baseline;
 }
 
-.shooter-profile__row:not(:last-child) {
+.shooter-profile__row:not(:last-child),
+.shooter-profile__history-row:not(:last-child) {
   border-bottom: 1px solid var(--mac-divider);
 }
 
@@ -51,22 +54,154 @@
   color: var(--mac-text-secondary);
 }
 
-.shooter-profile__value {
+.shooter-profile__value,
+.shooter-profile__bio {
   font-size: 0.9rem;
   color: var(--mac-text-primary);
 }
 
 .shooter-profile__bio {
-  font-size: 0.9rem;
   line-height: 1.6;
-  color: var(--mac-text-primary);
   white-space: pre-line;
+}
+
+.shooter-profile__empty,
+.shooter-profile__empty-card {
+  font-size: 0.88rem;
+  color: var(--mac-text-secondary);
 }
 
 .shooter-profile__empty {
   padding: 24px 20px;
+}
+
+.shooter-profile__history-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 15px 20px;
+}
+
+.shooter-profile__history-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.shooter-profile__history-title {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--mac-text-primary);
+}
+
+.shooter-profile__history-title:hover {
+  color: var(--mac-accent);
+}
+
+.shooter-profile__history-meta {
+  font-size: 0.82rem;
   color: var(--mac-text-secondary);
+}
+
+.shooter-profile__history-right,
+.shooter-profile__hits {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.shooter-profile__signin-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
   font-size: 0.88rem;
+  color: var(--mac-text-secondary);
+}
+
+.shooter-profile__video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 16px;
+}
+
+.shooter-profile__video-card {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.shooter-profile__frame-wrap,
+.shooter-profile__thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #111;
+  border: none;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.shooter-profile__frame-wrap iframe,
+.shooter-profile__thumb img {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+  display: block;
+}
+
+.shooter-profile__play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shooter-profile__play mat-icon {
+  font-size: 30px;
+  width: 30px;
+  height: 30px;
+}
+
+.shooter-profile__video-body {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shooter-profile__video-desc {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--mac-text-primary);
+}
+
+.shooter-profile__video-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.shooter-profile__video-link mat-icon {
+  font-size: 14px;
+  width: 14px;
+  height: 14px;
 }
 
 @media (max-width: 520px) {
