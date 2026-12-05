@@ -55,6 +55,7 @@ export class Shell {
     if (url.startsWith('/clubs')) return 'Clubs';
     if (url.startsWith('/shooters')) return 'Shooters';
     if (url.startsWith('/scores')) return 'Scores';
+    if (url.startsWith('/guide')) return 'Divisions & Classes Guide';
     if (url.startsWith('/profile')) return 'Profile';
     if (url.startsWith('/login')) return 'Log in';
     if (url.startsWith('/register')) return 'Create Account';
@@ -76,6 +77,7 @@ export class Shell {
     { label: 'Clubs', path: '/clubs', icon: 'groups' },
     { label: 'Shooters', path: '/shooters', icon: 'person_search' },
     { label: 'Scores', path: '/scores', icon: 'leaderboard' },
+    { label: 'Guide', path: '/guide', icon: 'menu_book' },
   ];
 
   constructor() {
